@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="/project/">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Morphopolis AI • Library</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/project/assets/support-global.css">
+  <link rel="stylesheet" href="assets/ui-actions.css">
+<link rel="stylesheet" href="/project/assets/css/pager.css">
+  <style>
+    :root{--ink:#e9eef6;--muted:rgba(233,238,246,.68);--line:rgba(255,255,255,.10);--yellow:#f0cf1a;--yellow2:#d8b90f;--shadow:0 18px 40px rgba(0,0,0,.32)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui;background:linear-gradient(#2c2e34,#2a2c32);color:var(--ink);min-height:100vh}
+    a{color:inherit;text-decoration:none}
+    .topbar{height:56px;background:linear-gradient(#213447,#1f3041);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 14px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900}
+    .logo{width:28px;height:28px;border-radius:8px;background:var(--yellow);display:grid;place-items:center;color:#1b1b1b;font-weight:900}
+    .nav{flex:1;display:flex;justify-content:center;gap:22px;font-size:13px;font-weight:800;color:rgba(233,238,246,.72)}
+    .nav a.active{color:rgba(240,207,26,.95)}
+    .right{display:flex;gap:10px;align-items:center}
+    .btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.06);font-weight:900;font-size:12px;cursor:pointer;transition:.12s ease}
+    .btn:hover{background:rgba(255,255,255,.09);transform:translateY(-1px)}
+    .btn-yellow{background:var(--yellow);color:#1b1b1b;border:1px solid rgba(0,0,0,.10);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+    .btn-yellow:hover{background:var(--yellow2)}
+    main{max-width:1100px;margin:0 auto;padding:18px 14px 30px}
+    h1{margin:0;font-size:18px;font-weight:900}
+    .sub{margin:6px 0 0;color:var(--muted);font-size:12px}
+    .grid{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:14px;box-shadow:var(--shadow);padding:14px;transition:.12s ease}
+    .card:hover{transform:translateY(-1px);background:rgba(255,255,255,.08)}
+    .t{font-weight:900}
+    .m{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.35}
+    .row{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+    @media (max-width: 900px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo">A</div> Morphopolis</div>
+
+    <nav class="nav">
+      <a href="projects.html">Projects</a>
+      <a href="studio.html">Studio</a>
+      <a class="active" href="library.html">Library</a>
+    </nav>
+
+    <div class="right">
+      <a class="btn btn-yellow" href="account.html">ACCOUNT</a>
+      <a class="btn" href="index.html">Floor Plan Review</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Library</h1>
+    <p class="sub">Assets and exports (demo). Buttons show real responses.</p>
+
+    <section class="grid">
+      <article class="card">
+        <div class="t">Floorplan (PNG)</div>
+        <div class="m">Download the current plan image from your project assets.</div>
+        <div class="row">
+          <a class="btn btn-yellow" href="assets/floorplan.png" download>Download</a>
+          <button class="btn" type="button" data-copy="assets/floorplan.png">Copy Link</button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="t">Variation Thumbnails</div>
+        <div class="m">Preview images for Variation A/B/C.</div>
+        <div class="row">
+          <a class="btn" href="assets/variations/variation-a.png" download>Var A</a>
+          <a class="btn" href="assets/variations/variation-b.png" download>Var B</a>
+          <a class="btn" href="assets/variations/variation-c.png" download>Var C</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="t">3D Preview</div>
+        <div class="m">Generator preview image used on Generate 3D screen.</div>
+        <div class="row">
+          <a class="btn btn-yellow" href="assets/generate3d/model.png" download>Download</a>
+          <a class="btn" href="generate-3d-model.html">Open Generator</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="assets/ui-actions.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const toast = (m) => window.appToast ? window.appToast(m) : console.log(m);
+
+      document.querySelectorAll('[data-copy]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const p = btn.getAttribute('data-copy');
+          const url = location.origin + '/project/' + p;
+          try{
+            await navigator.clipboard.writeText(url);
+            toast('Link copied: ' + p);
+          } catch {
+            prompt('Copy link:', url);
+          }
+        });
+      });
+    });
+  </script>
+  <script src="assets/app-preferences.js" defer></script>
+  <script src="/project/assets/support-global.js" defer></script>
+  <div id="pagerSlot"></div>
+<script src="/project/assets/js/pager.js" defer></script>
+</body>
+</html>

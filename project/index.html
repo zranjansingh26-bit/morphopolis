@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Morphopolis • Floor Plan Review</title>
+
+  <!-- Font (matches the look closely) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/project/assets/search-panel.css">
+<link rel="stylesheet" href="/project/assets/tool-panels.css">
+<link rel="stylesheet" href="/project/assets/css/pager.css">
+  <!-- Your action systems -->
+  <link rel="stylesheet" href="assets/ui-actions.css">
+  <link rel="stylesheet" href="assets/topbar-responses.css">
+<link rel="stylesheet" href="assets/constraints-actions.css">
+<link rel="stylesheet" href="/project/assets/support-global.css">
+<link rel="stylesheet" href="assets/floorplan-import.css">
+<link rel="stylesheet" href="/project/assets/floorplan-smart-import.css">
+  <style>
+    :root{
+      --bg:#2b2d33;
+      --panel:#223244;
+      --panel2:#1f2c3d;
+      --card:#2d3948;
+      --card2:#2a3442;
+      --ink:#e9eef6;
+      --muted:#a9b4c3;
+      --line:rgba(255,255,255,.08);
+      --yellow:#f0cf1a;
+      --yellow2:#d8b90f;
+      --shadow: 0 16px 40px rgba(0,0,0,.35);
+      --radius:12px;
+      --radius2:10px;
+      --topbar-h:56px;
+      --sidebar-w:300px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    
+    body{
+      margin:0;
+      font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: linear-gradient(#2c2e34, #2a2c32);
+      color:var(--ink);
+      overflow-x:hidden;
+    }
+
+    /* ---------- Topbar ---------- */
+    .topbar{
+      height:var(--topbar-h);
+      background: linear-gradient(#213447, #1f3041);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      display:flex;
+      align-items:center;
+      padding:0 14px;
+      gap:12px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      min-width:180px;
+    }
+    .brand .logo{
+      width:28px; height:28px; border-radius:8px;
+      background:var(--yellow);
+      display:grid; place-items:center;
+      color:#1b1b1b;
+      font-weight:800;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.2);
+    }
+    .brand .name{ font-weight:700; font-size:14px; opacity:.95; }
+
+    .crumbs{
+      flex:1;
+      text-align:center;
+      font-size:12px;
+      color:rgba(233,238,246,.9);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .crumbs span{ opacity:.9; }
+    .crumbs .sep{ opacity:.55; padding:0 6px; }
+
+    .top-actions{
+      display:flex; align-items:center; gap:10px;
+      min-width:280px;
+      justify-content:flex-end;
+    }
+
+    a, button{
+      font:inherit;
+      color:inherit;
+      text-decoration:none;
+    }
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      height:32px;
+      padding:0 12px;
+      border-radius:10px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color:rgba(233,238,246,.95);
+      cursor:pointer;
+      user-select:none;
+      transition:.15s ease;
+      white-space:nowrap;
+    }
+    .btn:hover{ transform:translateY(-1px); background:rgba(255,255,255,.09); }
+    .btn:active{ transform:translateY(0); }
+
+    .btn-yellow{
+      background:var(--yellow);
+      color:#1c1c1c;
+      border:1px solid rgba(0,0,0,.08);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+      font-weight:700;
+    }
+    .btn-yellow:hover{ background:var(--yellow2); }
+
+    .iconbtn{
+      width:32px; height:32px; padding:0;
+      border-radius:10px;
+      display:inline-grid; place-items:center;
+    }
+
+    .avatar{
+      width:30px; height:30px;
+      border-radius:999px;
+      background: linear-gradient(#f7d37a,#d6932f);
+      border:2px solid rgba(255,255,255,.18);
+      overflow:hidden;
+    }
+
+    /* ---------- Layout ---------- */
+    .app{
+      height:calc(100vh - var(--topbar-h));
+      display:flex;
+      background:linear-gradient(#2b2d33,#2a2c32);
+    }
+
+    .main{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      padding:18px 18px 12px;
+      gap:14px;
+      min-width:0;
+    }
+
+    .workrow{
+      flex:1;
+      display:flex;
+      gap:14px;
+      min-height:0;
+    }
+
+    .canvas-col{
+      flex:1;
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .sidebar{
+      width:var(--sidebar-w);
+      background: linear-gradient(#223246,#213043);
+      border-left:1px solid rgba(255,255,255,.08);
+      padding:14px 14px 12px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      box-shadow: -10px 0 30px rgba(0,0,0,.18);
+    }
+
+    /* ---------- Toolbar ---------- */
+    .toolbar{
+      display:flex;
+      justify-content:center;
+    }
+    .toolwrap{
+      background: rgba(20,30,40,.55);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:8px 10px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      box-shadow: 0 10px 24px rgba(0,0,0,.25);
+      max-width:100%;
+    }
+    .toolicons{
+      display:flex; gap:8px; align-items:center;
+    }
+    .toolicons .iconbtn{
+      width:30px; height:30px;
+      border-radius:10px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .toolicons .iconbtn:hover{ background:rgba(255,255,255,.10); }
+
+    .pillbtn{
+      height:30px;
+      padding:0 14px;
+      border-radius:10px;
+      font-weight:800;
+      letter-spacing:.02em;
+      font-size:11px;
+    }
+    .pillbtn svg{ width:14px; height:14px; }
+
+    /* ---------- Plan Card ---------- */
+    .plan-card{
+      flex:1;
+      min-height:0;
+      background: radial-gradient(1200px 600px at 50% 35%, rgba(90,160,170,.22), rgba(0,0,0,.15)),
+                  linear-gradient(90deg, rgba(0,0,0,.20), rgba(0,0,0,.25));
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      box-shadow: var(--shadow);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .analysis-badge{
+      position:absolute;
+      left:16px; top:16px;
+      background: rgba(16,22,28,.62);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:12px;
+      padding:10px 12px;
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      z-index:5;
+      max-width:240px;
+    }
+    .dot{
+      width:10px; height:10px;
+      border-radius:999px;
+      background: var(--yellow);
+      margin-top:3px;
+      box-shadow:0 0 0 3px rgba(240,207,26,.15);
+    }
+    .analysis-badge .t1{
+      font-size:11px;
+      font-weight:800;
+      color: var(--yellow);
+      letter-spacing:.02em;
+    }
+    .analysis-badge .t2{
+      margin-top:2px;
+      font-size:9px;
+      color: rgba(233,238,246,.70);
+    }
+
+    .plan-stage{
+      position:absolute;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .plan-link{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      width:min(820px, 92%);
+      max-height: calc(100% - 48px);
+      border-radius:10px;
+      position:relative;
+      cursor:pointer;
+      outline:none;
+    }
+
+    .plan-img{
+      max-width:100%;
+      max-height:100%;
+      width:auto;
+      height:auto;
+      object-fit:contain;
+      display:block;
+      transform-origin:center;
+      transition: transform .12s ease;
+    }
+
+    .plan-hint{
+      position:absolute;
+      left:50%;
+      top:calc(100% + 10px);
+      transform:translateX(-50%);
+      font-size:11px;
+      color:rgba(233,238,246,.65);
+      white-space:nowrap;
+      display:none;
+    }
+    .plan-link:hover .plan-hint{ display:block; }
+
+    .zoom-controls{
+      position:absolute;
+      right:14px; bottom:14px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      z-index:5;
+    }
+    .zbtn{
+      width:34px; height:34px;
+      border-radius:8px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(16,22,28,.60);
+      display:grid; place-items:center;
+      cursor:pointer;
+      transition:.12s ease;
+    }
+    .zbtn:hover{ background: rgba(255,255,255,.08); transform:translateY(-1px); }
+    .zbtn.yellow{
+      background: var(--yellow);
+      color:#1b1b1b;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+    }
+
+    .divider{
+      height:1px;
+      background: rgba(240,207,26,.25);
+      margin-top:4px;
+      opacity:.65;
+    }
+
+    /* ---------- Variations ---------- */
+    .variations{
+      margin-top:2px;
+    }
+    .variations .title{
+      font-size:11px;
+      color:rgba(233,238,246,.80);
+      font-weight:800;
+      letter-spacing:.02em;
+      margin-bottom:8px;
+    }
+    .var-row{
+      display:flex;
+      gap:14px;
+      align-items:stretch;
+      min-height:78px;
+    }
+    .var-card{
+      flex:1;
+      min-width:180px;
+      height:78px;
+      border-radius:14px;
+      background: rgba(255,255,255,.20);
+      border:1px solid rgba(255,255,255,.10);
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      align-items:flex-end;
+      padding:10px 12px;
+      font-weight:800;
+      color:rgba(233,238,246,.85);
+      transition:.12s ease;
+    }
+    .var-card:hover{ transform:translateY(-1px); background: rgba(255,255,255,.24); }
+    .var-card.primary{
+      border:2px solid rgba(240,207,26,.70);
+      background: rgba(255,255,255,.26);
+      box-shadow:0 12px 26px rgba(0,0,0,.20);
+    }
+    .var-card .label{ font-size:11px; opacity:.9; }
+    .var-card.generating{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      font-size:11px;
+      letter-spacing:.02em;
+      color:rgba(240,207,26,.9);
+      background: rgba(255,255,255,.18);
+    }
+/* --- Variation thumbnails --- */
+.var-card{
+  position: relative; /* needed for absolute thumbnail */
+}
+
+.var-thumb{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit: cover;         /* use contain if you don't want cropping */
+  opacity: .35;              /* adjust to match your look */
+  filter: saturate(.95) contrast(1.05) brightness(.95);
+  transform: scale(1.02);
+}
+
+.var-overlay{
+  position:absolute;
+  inset:0;
+  background: linear-gradient(to top, rgba(0,0,0,.40), rgba(0,0,0,.08));
+}
+
+/* keep your label above the image */
+.var-card .label{
+  position: relative;
+  z-index: 2;
+}
+    /* ---------- Sidebar ---------- */
+    .side-title{
+      font-weight:900;
+      font-size:14px;
+      margin-top:2px;
+    }
+    .side-sub{
+      margin-top:2px;
+      color:rgba(233,238,246,.68);
+      font-size:11px;
+    }
+
+    .stats{
+      display:flex;
+      gap:10px;
+      margin-top:8px;
+    }
+    .stat{
+      flex:1;
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:10px;
+      min-width:0;
+    }
+    .stat .k{
+      font-size:9px;
+      font-weight:900;
+      letter-spacing:.04em;
+      color:rgba(240,207,26,.85);
+    }
+    .stat .v{
+      margin-top:6px;
+      font-weight:900;
+      font-size:14px;
+      color:rgba(233,238,246,.92);
+    }
+    .stat .v small{ font-size:11px; font-weight:700; opacity:.85; }
+
+    .side-section{
+      margin-top:2px;
+      border-top:1px solid rgba(255,255,255,.08);
+      padding-top:10px;
+    }
+
+    .section-head{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .section-head .h{
+      display:flex; align-items:center; gap:8px;
+      font-weight:900;
+      font-size:11px;
+      letter-spacing:.02em;
+      color:rgba(233,238,246,.90);
+    }
+    .tag{
+      font-size:9px;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color:rgba(233,238,246,.70);
+      white-space:nowrap;
+    }
+
+    .rooms{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .room{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:10px 12px;
+      transition:.12s ease;
+      cursor:pointer;
+    }
+    .room:hover{ background: rgba(255,255,255,.09); transform:translateY(-1px); }
+    .room.active{
+      border-color: rgba(240,207,26,.45);
+      box-shadow:0 10px 22px rgba(0,0,0,.18);
+    }
+    .room .name{
+      font-weight:900;
+      font-size:11px;
+      color:rgba(233,238,246,.92);
+      line-height:1.1;
+    }
+    .room .meta{
+      font-size:9px;
+      color:rgba(233,238,246,.62);
+      margin-top:4px;
+    }
+    .room .area{
+      font-weight:900;
+      font-size:11px;
+      color:rgba(240,207,26,.95);
+      white-space:nowrap;
+    }
+    .room:not(.active) .area{ color:rgba(233,238,246,.85); }
+
+    .constraint-line{
+      margin-top:6px;
+    }
+    .constraint-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      color:rgba(233,238,246,.72);
+      font-size:10px;
+      margin-bottom:8px;
+    }
+    .bar{
+      height:3px;
+      border-radius:999px;
+      background: rgba(255,255,255,.14);
+      overflow:hidden;
+    }
+    .bar > span{
+      display:block;
+      height:100%;
+      width:66%;
+      background: rgba(240,207,26,.9);
+    }
+
+    .checks{
+      margin-top:10px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .check{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:10px;
+      color:rgba(233,238,246,.78);
+      cursor:pointer;
+      user-select:none;
+    }
+    .box{
+      width:14px; height:14px;
+      border-radius:4px;
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.06);
+      position:relative;
+    }
+    .check input{ display:none; }
+    .check input:checked + .box{
+      background: rgba(240,207,26,.95);
+      border-color: rgba(0,0,0,.10);
+    }
+    .check input:checked + .box::after{
+      content:"";
+      position:absolute;
+      left:3px; top:3px;
+      width:7px; height:4px;
+      border-left:2px solid #1b1b1b;
+      border-bottom:2px solid #1b1b1b;
+      transform: rotate(-45deg);
+    }
+
+    .side-btns{
+      display:flex;
+      gap:10px;
+      margin-top:10px;
+    }
+    .side-btns a{
+      flex:1;
+      height:40px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: rgba(240,207,26,.80);
+      color:#1b1b1b;
+      font-weight:900;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+      transition:.12s ease;
+      text-align:center;
+      font-size:11px;
+      padding:0 10px;
+    }
+    .side-btns a:hover{ background: rgba(240,207,26,.92); transform:translateY(-1px); }
+    .side-btns a:active{ transform:translateY(0); }
+
+    .generate3d{
+      margin-top:auto;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      padding-top:10px;
+      border-top:1px solid rgba(255,255,255,.08);
+    }
+    .generate3d a{
+      height:44px;
+      border-radius:12px;
+      background: var(--yellow);
+      color:#1b1b1b;
+      font-weight:900;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+      transition:.12s ease;
+      font-size:11px;
+      letter-spacing:.02em;
+    }
+    .generate3d a:hover{ background:var(--yellow2); transform:translateY(-1px); }
+    .generate3d .foot{
+      text-align:center;
+      font-size:9px;
+      color:rgba(233,238,246,.55);
+    }
+    /* ===== Responsive toolbar (first 5 icon buttons) ===== */
+
+/* Allow the whole toolbar to wrap cleanly when space is tight */
+.toolwrap{
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  row-gap: 10px;
+}
+
+/* Keep icon group flexible */
+.toolwrap .toolicons{
+  flex: 1 1 auto;
+  min-width: 220px;              /* prevents ugly squish on mid widths */
+}
+
+/* Make Export/Share stay on the right on wide screens */
+.toolwrap > a.btn{
+  flex: 0 0 auto;
+}
+
+/* --- Tablet / small laptop --- */
+@media (max-width: 860px){
+  .toolwrap{
+    width: 100%;
+  }
+
+  /* icons can wrap to second line if needed */
+  .toolwrap .toolicons{
+    flex-wrap: wrap;
+  }
+}
+
+/* --- Mobile: icons become full row, Export/Share become 2 equal buttons --- */
+@media (max-width: 560px){
+  .toolwrap{
+    width: 100%;
+  }
+
+  /* Put the 5 icon buttons on their own row */
+  .toolwrap .toolicons{
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  /* Make Export + Share responsive (two columns) */
+  .toolwrap > a.btn{
+    flex: 1 1 calc(50% - 6px);
+    min-width: 140px;
+  }
+
+  /* Make icon tap targets better on mobile (doesn't change desktop) */
+  .toolicons .iconbtn{
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* --- Very small phones: stack Export and Share --- */
+@media (max-width: 360px){
+  .toolwrap > a.btn{
+    flex: 1 1 100%;
+  }
+}
+
+    /* ---------- Responsiveness ---------- */
+    @media (max-width: 1024px){
+      :root{ --sidebar-w: 290px; }
+      .brand{ min-width:150px; }
+      .top-actions{ min-width:240px; }
+    }
+
+    @media (max-width: 900px){
+      .workrow{ flex-direction:column; }
+      .sidebar{ width:100%; }
+      .plan-link{ width:min(560px, 86%); }
+    }
+
+    @media (max-width: 560px){
+      .topbar{ gap:8px; padding:0 10px; }
+      .brand{ min-width:auto; }
+      .crumbs{ display:none; }
+      .btn-yellow{ padding:0 10px; font-size:12px; }
+      .toolwrap{ width:100%; justify-content:space-between; }
+      .var-row{ overflow:auto; padding-bottom:6px; }
+      .var-card{ min-width:220px; }
+    }
+
+    svg{ width:16px; height:16px; }
+    .muted{ opacity:.85; }
+    /* Ensure the 3D canvas fills the viewport box */
+.sceneStage{ position: absolute; } /* keep your current, just ensure positioned */
+.sceneStage{ position: absolute; } /* harmless duplicate if already absolute */
+.sceneStage{ position:absolute; }  /* ok */
+
+/* Make sure sceneStage can host absolutely-positioned canvas */
+.sceneStage{ position:absolute; }
+.sceneStage{ position:absolute; }
+.sceneStage{ position:absolute; }
+
+/* Add these actual needed lines */
+.sceneStage{ position:absolute; }
+.sceneStage{ position:absolute; }
+
+.sceneStage{ position:absolute; } /* ok */
+.sceneStage{ position:absolute; } /* ok */
+
+/* Required */
+.sceneStage{ position:absolute; }
+.sceneStage{ position:absolute; }
+
+/* FINAL required (real ones): */
+.sceneStage{ position:absolute; }
+.sceneStage{ position:absolute; }
+
+/* Canvas + status overlay */
+.viewerCanvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+.viewerStatus{
+  position:absolute;
+  left:12px;
+  bottom:12px;
+  z-index:5;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.12);
+  background: rgba(16,22,28,.70);
+  color: rgba(233,238,246,.88);
+  font-size:12px;
+  font-weight:800;
+  max-width: calc(100% - 24px);
+}
+.brandLink{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:180px;
+}
+.brandLink:hover{ opacity:.98; }
+.brandLink:focus-visible{
+  outline:none;
+  box-shadow: 0 0 0 3px rgba(240,207,26,.25);
+  border-radius: 10px;
+}
+
+/* IMPORTANT: allow mouse interaction with the canvas */
+#tab3d{ pointer-events:none; }
+  </style>
+</head>
+
+<body>
+  <!-- TOP BAR -->
+
+  <header class="topbar">
+   <a class="brand brandLink" href="/project/account-settings.html" aria-label="Open Account Settings">
+  <div class="logo" aria-hidden="true">A</div>
+  <div class="name">Morphopolis</div>
+</a>
+
+    <div class="crumbs" aria-label="Breadcrumb">
+      <span>Zenith Heights</span><span class="sep">/</span><span>Floor Plan Review</span>
+    </div>
+
+    <nav class="top-actions" aria-label="Top actions">
+      <a class="btn btn-yellow" href="approve-generate-3d.html">
+        Approve &amp; Generate 3D
+      </a>
+
+      <a class="btn iconbtn" href="home.html" aria-label="Home">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="1.8" opacity=".9"/>
+        </svg>
+      </a>
+
+      <a class="btn iconbtn" href="settings.html" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M19.4 15a8 8 0 0 0 .1-2l2-1.2-2-3.5-2.3.7a7.8 7.8 0 0 0-1.7-1l-.3-2.4H11l-.3 2.4a7.8 7.8 0 0 0-1.7 1l-2.3-.7-2 3.5 2 1.2a8 8 0 0 0 .1 2l-2 1.2 2 3.5 2.3-.7c.5.4 1.1.7 1.7 1l.3 2.4h4l.3-2.4c.6-.3 1.2-.6 1.7-1l2.3.7 2-3.5-2-1.2Z"
+                stroke="currentColor" stroke-width="1.1" opacity=".85"/>
+        </svg>
+      </a>
+
+      <a class="avatar" href="profile.html" aria-label="Profile"></a>
+    </nav>
+  </header>
+
+  <!-- APP -->
+  <div class="app">
+    <main class="main">
+      <section class="workrow">
+
+        <!-- LEFT -->
+        <div class="canvas-col">
+
+          <!-- TOOLBAR -->
+          <div class="toolbar" aria-label="Toolbar">
+            <div class="toolwrap">
+              <div class="toolicons">
+                <a class="iconbtn" href="search.html" aria-label="Search">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="1.8" opacity=".85"/>
+                  </svg>
+                </a>
+
+                <button class="iconbtn" id="zoomInTop" aria-label="Zoom in">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M10.5 8v5m-2.5-2.5h5" stroke="currentColor" stroke-width="1.8" opacity=".85"/>
+                  </svg>
+                </button>
+
+                <a class="iconbtn" href="layers.html" aria-label="Layers">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 3 3 8l9 5 9-5-9-5Z" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M3 12l9 5 9-5" stroke="currentColor" stroke-width="1.8" opacity=".85"/>
+                  </svg>
+                </a>
+
+                <a class="iconbtn" href="measure.html" aria-label="Measure">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 20V4h4v16H4Zm6 0V9h4v11h-4Zm6 0V6h4v14h-4Z" fill="currentColor" opacity=".85"/>
+                  </svg>
+                </a>
+
+                <a class="iconbtn" href="ruler.html" aria-label="Ruler">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 7h16v10H4V7Z" stroke="currentColor" stroke-width="1.8"/>
+                    <path d="M7 7v3m3-3v2m3-2v3m3-3v2m3-2v3" stroke="currentColor" stroke-width="1.4" opacity=".85"/>
+                  </svg>
+                </a>
+              </div>
+
+              <a class="btn btn-yellow pillbtn" href="export.html">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3v10" stroke="currentColor" stroke-width="2"/>
+                  <path d="M8.5 6.5 12 3l3.5 3.5" stroke="currentColor" stroke-width="2"/>
+                  <path d="M5 14v5h14v-5" stroke="currentColor" stroke-width="2" opacity=".85"/>
+                </svg>
+                EXPORT
+              </a>
+<button class="btn btn-yellow pillbtn" id="importBtn" type="button">IMPORT</button>
+<input id="importFile" type="file" accept="image/*" hidden>
+              <a class="btn btn-yellow pillbtn" href="share.html">SHARE</a>
+            </div>
+          </div>
+
+          <!-- PLAN -->
+          <div class="plan-card" aria-label="Floor plan canvas">
+            <div class="analysis-badge">
+              <div class="dot" aria-hidden="true"></div>
+              <div>
+                <div class="t1">LIVE ANALYSIS</div>
+                <div class="t2">OPTIMIZING FLOW &amp; LIGHT</div>
+              </div>
+            </div>
+
+            <div class="plan-stage">
+              <a class="plan-link" href="plan-detail.html" aria-label="Open plan detail">
+                <img class="plan-img" id="planImg" src="assets/floorplan.png" alt="Floor plan blueprint" />
+                <div class="plan-hint">Click to open plan detail</div>
+              </a>
+            </div>
+
+            <div class="zoom-controls" aria-label="Zoom controls">
+              <button class="zbtn yellow" id="zoomPlus" aria-label="Zoom in">+</button>
+              <button class="zbtn" id="zoomMinus" aria-label="Zoom out">−</button>
+              <a class="zbtn" href="navigate.html" aria-label="Navigate">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3l7 18-7-4-7 4 7-18Z" fill="currentColor" opacity=".85"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="divider" aria-hidden="true"></div>
+
+          <!-- VARIATIONS -->
+        <section class="variations" aria-label="AI-generated variations">
+  <div class="title">AI-GENERATED VARIATIONS</div>
+
+  <div class="var-row">
+    <a class="var-card primary" href="./variation-a.html" aria-label="Open Variation A">
+      <img class="var-thumb" src="./assets/variations/variation-a.png" alt="Variation A preview">
+      <div class="var-overlay" aria-hidden="true"></div>
+      <div class="label">VARIATION A</div>
+    </a>
+
+    <a class="var-card" href="./variation-b.html" aria-label="Open Variation B">
+      <img class="var-thumb" src="./assets/variations/variation-b.png" alt="Variation B preview">
+      <div class="var-overlay" aria-hidden="true"></div>
+      <div class="label">VARIATION B</div>
+    </a>
+
+    <a class="var-card" href="./variation-c.html" aria-label="Open Variation C">
+      <img class="var-thumb" src="./assets/variations/variation-c.png" alt="Variation C preview">
+      <div class="var-overlay" aria-hidden="true"></div>
+      <div class="label">VARIATION C</div>
+    </a>
+
+    <a class="var-card generating" href="./generating.html" aria-label="Generating">
+      GENERATING...
+    </a>
+  </div>
+</section>
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="sidebar" aria-label="Project Specs Sidebar">
+          <div>
+            <div class="side-title">Project Specs</div>
+            <div class="side-sub">Zenith Heights v1.2</div>
+
+            <div class="stats" role="group" aria-label="Project stats">
+              <a class="stat" href="total-area.html" aria-label="Total Area">
+                <div class="k">TOTAL AREA</div>
+               <div class="v"><span id="totalAreaVal">248</span> <small id="totalAreaUnit">m²</small></div>
+              </a>
+              <a class="stat" href="rooms.html" aria-label="Rooms">
+                <div class="k">ROOMS</div>
+                <div class="v">7</div>
+              </a>
+            </div>
+          </div>
+
+          <section class="side-section">
+            <div class="section-head">
+              <div class="h">
+                <span class="muted" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M7 3h10v18H7V3Z" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M9 7h6M9 11h6M9 15h6" stroke="currentColor" stroke-width="1.6" opacity=".85"/>
+                  </svg>
+                </span>
+                ROOM SCHEDULE
+              </div>
+              <div class="tag">SQ-METRIC</div>
+            </div>
+
+            <div class="rooms">
+              <a class="room active" href="room-master-bedroom.html" aria-label="Master Bedroom details">
+                <div>
+                  <div class="name">Master Bedroom</div>
+                  <div class="meta">Level 01 • North Facing</div>
+                </div>
+                <div class="area">32.4 m²</div>
+              </a>
+
+              <a class="room" href="room-living-lounge.html" aria-label="Living Lounge details">
+                <div>
+                  <div class="name">Living Lounge</div>
+                  <div class="meta">Open Concept • Central</div>
+                </div>
+                <div class="area">48.2 m²</div>
+              </a>
+
+              <a class="room" href="room-dining-area.html" aria-label="Dining Area details">
+                <div>
+                  <div class="name">Dining Area</div>
+                  <div class="meta">Level 01 • South Facing</div>
+                </div>
+                <div class="area">18.5 m²</div>
+              </a>
+
+              <a class="room" href="room-guest-suite.html" aria-label="Guest Suite details">
+                <div>
+                  <div class="name">Guest Suite</div>
+                  <div class="meta">Level 01 • West Wing</div>
+                </div>
+                <div class="area">24.0 m²</div>
+              </a>
+            </div>
+          </section>
+
+        <section class="side-section" id="constraintsSection">
+  <div class="section-head">
+    <div class="h">
+      <span class="muted" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 12h16M12 4v16" stroke="currentColor" stroke-width="1.6" opacity=".85"/>
+        </svg>
+      </span>
+      CONSTRAINTS
+    </div>
+  </div>
+
+  <div class="constraint-line">
+    <div class="constraint-row">
+      <div>Minimum Room Size</div>
+      <div><span id="minRoomValue">12</span>m²</div>
+    </div>
+
+    <!-- bar wrapper (keeps your same look) -->
+    <div class="bar bar-wrap" role="progressbar"
+         aria-label="Minimum Room Size"
+         aria-valuemin="6"
+         aria-valuemax="30"
+         aria-valuenow="12">
+      <span id="minRoomBar" style="width: 25%;"></span>
+
+      <!-- invisible slider overlay (real control) -->
+      <input
+        id="minRoomRange"
+        class="bar-range"
+        type="range"
+        min="6"
+        max="30"
+        step="0.5"
+        value="12"
+        aria-label="Minimum room size slider"
+      />
+    </div>
+
+    <div class="checks" role="group" aria-label="Constraint checks">
+      <label class="check" for="ada">
+        <input id="ada" type="checkbox" checked />
+        <span class="box" aria-hidden="true"></span>
+        ADA Compliance
+      </label>
+
+      <label class="check" for="solar">
+        <input id="solar" type="checkbox" checked />
+        <span class="box" aria-hidden="true"></span>
+        Max Solar Gain
+      </label>
+    </div>
+
+   <div class="side-btns">
+  <a href="/project/modify-2d.html" aria-label="Modify 2D Plan">Modify 2D Plan</a>
+  <a href="/project/regenerate-2d.html" aria-label="Regenerate 2D Plan">Regenerate 2D Plan</a>
+</div>
+  </div>
+</section>
+
+<div class="generate3d">
+  <a href="/project/generate-3d-model.html" aria-label="Generate 3D Model">
+  GENERATE 3D MODEL
+</a>
+<a class="btn btn-yellow" href="/project/viewer.html">Open Viewer</a>
+  <div class="foot">EST. PROCESSING TIME: ~12-15 SECONDS</div>
+</div>
+      
+    </main>
+  </div>
+
+  <script>
+    // Simple zoom (keeps the UI the same; makes + / - workable)
+    (function(){
+      const img = document.getElementById('planImg');
+      const plus = document.getElementById('zoomPlus');
+      const minus = document.getElementById('zoomMinus');
+      const plusTop = document.getElementById('zoomInTop');
+
+      let scale = 1;
+
+      function apply(){
+        img.style.transform = `scale(${scale})`;
+      }
+      function zoomIn(){
+        scale = Math.min(2.2, +(scale + 0.1).toFixed(2));
+        apply();
+      }
+      function zoomOut(){
+        scale = Math.max(0.6, +(scale - 0.1).toFixed(2));
+        apply();
+      }
+
+      plus.addEventListener('click', zoomIn);
+      minus.addEventListener('click', zoomOut);
+      plusTop.addEventListener('click', zoomIn);
+
+      apply();
+    })();
+  </script>
+
+  <!-- IMPORTANT: include each script ONLY ONCE -->
+  <script src="assets/topbar-responses.js" defer></script>
+  <script src="assets/ui-actions.js" defer></script>
+  <script src="assets/constraints-actions.js" defer></script>
+  <script src="/project/assets/search-panel.js" defer></script>
+  <script src="/project/assets/tool-panels.js" defer></script>
+  <script src="assets/app-preferences.js" defer></script>
+  <script src="/project/assets/support-global.js" defer></script>
+  <script src="assets/floorplan-import.js" defer></script>
+  <script src="/project/assets/floorplan-import-basic.js" defer></script>
+  <script src="/project/assets/floorplan-smart-import.js" defer></script>
+<div id="pagerSlot"></div>
+<script src="/project/assets/js/pager.js" defer></script>
+</body>
+</html>

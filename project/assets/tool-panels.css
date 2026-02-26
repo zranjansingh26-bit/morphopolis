@@ -1,0 +1,151 @@
+/* Generic tool panel modal */
+.toolPanel{
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: none;
+}
+.toolPanel.is-open{ display:block; }
+
+.toolPanel__backdrop{
+  position:absolute;
+  inset:0;
+  background: rgba(0,0,0,.55);
+  backdrop-filter: blur(6px);
+}
+
+.toolPanel__dialog{
+  position: relative;
+  width: min(780px, calc(100vw - 24px));
+  margin: 9vh auto 0;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: linear-gradient(#223246, #203043);
+  box-shadow: 0 22px 60px rgba(0,0,0,.45);
+  padding: 14px;
+  color: rgba(233,238,246,.92);
+}
+
+.toolPanel__head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom: 10px;
+}
+.toolPanel__title{
+  font-weight: 900;
+  letter-spacing: .02em;
+  font-size: 14px;
+}
+.toolPanel__close{
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.06);
+  color: rgba(233,238,246,.92);
+  cursor:pointer;
+  font-weight: 900;
+}
+.toolPanel__close:hover{ background: rgba(255,255,255,.10); }
+
+.toolPanel__box{
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.10);
+  background: rgba(16,22,28,.22);
+  padding: 12px;
+}
+
+.toolRow{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:10px 8px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.08);
+  background: rgba(255,255,255,.04);
+  margin-top:10px;
+}
+.toolRow .left{
+  min-width:0;
+}
+.toolRow .t{
+  font-weight:900;
+  font-size:12px;
+}
+.toolRow .m{
+  margin-top:4px;
+  font-size:11px;
+  color: rgba(233,238,246,.65);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width: 520px;
+}
+.toolRow input[type="checkbox"]{
+  width:18px; height:18px;
+  accent-color: #f0cf1a;
+  cursor:pointer;
+}
+.toolRow input[type="range"]{
+  width: 220px;
+  accent-color: #f0cf1a;
+}
+
+.toolActions{
+  display:flex;
+  gap:10px;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+.toolBtn{
+  height:36px;
+  padding:0 12px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.06);
+  color: rgba(233,238,246,.92);
+  font-weight:900;
+  font-size:12px;
+  cursor:pointer;
+}
+.toolBtn:hover{ background: rgba(255,255,255,.10); }
+.toolBtn.yellow{
+  background:#f0cf1a;
+  color:#1b1b1b;
+  border:1px solid rgba(0,0,0,.10);
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+}
+.toolBtn.yellow:hover{ background:#d8b90f; }
+
+/* ====== On-canvas overlays (Measure + Ruler) ====== */
+.planOverlay{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+
+.measureSvg{
+  width:100%;
+  height:100%;
+}
+
+.rulerGrid{
+  position:absolute;
+  inset:0;
+  opacity:.55;
+  background:
+    repeating-linear-gradient(0deg, rgba(80,210,220,.10) 0, rgba(80,210,220,.10) 1px, transparent 1px, transparent 24px),
+    repeating-linear-gradient(90deg, rgba(80,210,220,.10) 0, rgba(80,210,220,.10) 1px, transparent 1px, transparent 24px);
+  display:none;
+}
+.rulerGrid.is-on{ display:block; }
+
+@media (max-width: 520px){
+  .toolPanel__dialog{ margin: 7vh auto 0; }
+  .toolRow input[type="range"]{ width: 170px; }
+}

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en" data-variation="A">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Morphopolis • Variation A</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/project/assets/support-global.css">
+  <link rel="stylesheet" href="assets/ui-actions.css">
+  <link rel="stylesheet" href="/project/assets/css/pager.css">
+
+  <style>
+    :root{ --ink:#e9eef6; --muted:rgba(233,238,246,.7); --line:rgba(255,255,255,.10); --yellow:#f0cf1a; --yellow2:#d8b90f; }
+    *{ box-sizing:border-box; }
+    body{ margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial; background:linear-gradient(#2c2e34,#2a2c32); color:var(--ink); min-height:100vh; }
+
+    .topbar{ height:56px; background:linear-gradient(#213447,#1f3041); border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:0 14px; gap:12px; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:900; }
+    .logo{ width:28px;height:28px;border-radius:8px;background:var(--yellow);display:grid;place-items:center;color:#1b1b1b;font-weight:900; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
+
+    .btn{ display:inline-flex; align-items:center; justify-content:center; height:34px; padding:0 12px; border-radius:10px; border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.06); color:var(--ink); text-decoration:none; font-weight:900; font-size:12px; transition:.12s ease; white-space:nowrap; cursor:pointer; }
+    .btn:hover{ background:rgba(255,255,255,.09); transform:translateY(-1px); }
+    .btn-yellow{ background:var(--yellow); color:#1b1b1b; border:1px solid rgba(0,0,0,.10); box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
+    .btn-yellow:hover{ background:var(--yellow2); }
+
+    main{ max-width:1050px; margin:0 auto; padding:18px 14px 28px; }
+    h1{ margin:0; font-size:18px; font-weight:900; }
+    .sub{ margin:6px 0 0; color:var(--muted); font-size:12px; }
+
+    .grid{ margin-top:14px; display:grid; grid-template-columns: 1.3fr .7fr; gap:14px; }
+    .card{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10); border-radius:14px; padding:14px; min-width:0; }
+
+    .previewWrap{
+      height:380px;
+      border-radius:14px;
+      border:1px dashed rgba(240,207,26,.40);
+      background:rgba(16,22,28,.25);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+    .previewImg{
+      max-width:100%;
+      max-height:100%;
+      width:auto;
+      height:auto;
+      object-fit:contain;
+      display:block;
+    }
+
+    .meta{ margin-top:10px; font-size:12px; color:var(--muted); line-height:1.4; }
+    .actions{ margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; }
+
+    @media (max-width: 900px){
+      .grid{ grid-template-columns:1fr; }
+      .previewWrap{ height:300px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo">A</div> Morphopolis</div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <a class="btn" href="index.html">Back</a>
+      <button class="btn btn-yellow" id="applyVariationBtn" type="button">
+        Apply Variation <span data-bind="variation">A</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <h1>Variation <span data-bind="variation">A</span></h1>
+    <div class="sub">Review this generated option and apply it to the main Floor Plan Review.</div>
+
+    <section class="grid">
+      <div class="card">
+        <div class="previewWrap">
+          <img class="previewImg" src="assets/variations/variation-a.png" alt="Variation A preview">
+        </div>
+        <div class="meta">
+          Image path: <b>assets/variations/variation-a.png</b>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:900; font-size:13px;">Actions</div>
+        <div class="actions">
+          <button class="btn btn-yellow" id="applyVariationBtn2" type="button"
+                  onclick="document.getElementById('applyVariationBtn').click()">Apply</button>
+          <a class="btn" href="export.html">Export</a>
+          <a class="btn" href="share.html">Share</a>
+        </div>
+
+        <div class="meta" style="margin-top:12px;">
+          Applying will set this variation as active and return you to the main review screen.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/ui-actions.js" defer></script>
+  <script src="assets/variation-pages.js" defer></script>
+  <script src="assets/app-preferences.js" defer></script>
+  <script src="/project/assets/support-global.js" defer></script>
+  <div id="pagerSlot"></div>
+<script src="/project/assets/js/pager.js" defer></script>
+</body>
+</html>

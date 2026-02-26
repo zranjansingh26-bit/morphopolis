@@ -1,0 +1,26 @@
+/* Support button looks like your topbar buttons */
+.supportBtn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  height:32px;
+  padding:0 12px;
+  border-radius:10px;
+  border:1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.06);
+  color: rgba(233,238,246,.92);
+  font-weight:900;
+  font-size:12px;
+  text-decoration:none;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:.12s ease;
+}
+
+.supportBtn:hover{
+  background: rgba(255,255,255,.10);
+  transform: translateY(-1px);
+}
+
+.supportBtn svg{ width:16px;height:16px; opacity:.85; }

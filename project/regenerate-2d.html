@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Morphopolis • Regenerate 2D Plan</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/project/assets/support-global.css">
+  <link rel="stylesheet" href="./assets/ui-actions.css">
+  <link rel="stylesheet" href="/project/assets/css/pager.css">
+
+  <style>
+    :root{
+      --ink:#e9eef6;
+      --muted:rgba(233,238,246,.70);
+      --line:rgba(255,255,255,.10);
+      --yellow:#f0cf1a;
+      --yellow2:#d8b90f;
+      --shadow: 0 18px 40px rgba(0,0,0,.32);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background: linear-gradient(#2c2e34, #2a2c32);
+      color:var(--ink);
+      min-height:100vh;
+    }
+    a{ color:inherit; text-decoration:none; }
+
+    .topbar{
+      height:56px;
+      background: linear-gradient(#213447, #1f3041);
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 14px;
+      gap:12px;
+    }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:900; }
+    .logo{
+      width:28px;height:28px;border-radius:8px;background:var(--yellow);
+      display:grid;place-items:center;color:#1b1b1b;font-weight:900;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+    }
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      height:34px; padding:0 12px; border-radius:10px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.06);
+      font-weight:900; font-size:12px;
+      transition:.12s ease;
+      white-space:nowrap;
+      cursor:pointer;
+    }
+    .btn:hover{ background:rgba(255,255,255,.09); transform:translateY(-1px); }
+    .btn-yellow{
+      background:var(--yellow);
+      color:#1b1b1b;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+    }
+    .btn-yellow:hover{ background:var(--yellow2); }
+
+    main{
+      max-width:980px;
+      margin:0 auto;
+      padding:18px 14px 30px;
+    }
+    h1{ margin:0; font-size:18px; font-weight:900; }
+    .sub{ margin:6px 0 0; color:var(--muted); font-size:12px; }
+
+    .card{
+      margin-top:14px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      box-shadow: var(--shadow);
+      padding:14px;
+    }
+
+    .row{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:10px;
+      font-size:12px;
+      color: rgba(233,238,246,.82);
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color: rgba(233,238,246,.85);
+      font-size:11px;
+      font-weight:900;
+      white-space:nowrap;
+    }
+    .pill b{ color: rgba(240,207,26,.95); }
+
+    .bar{
+      height:10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.12);
+      overflow:hidden;
+      margin-top:12px;
+    }
+    .bar > span{
+      display:block;
+      height:100%;
+      width:0%;
+      background: rgba(240,207,26,.92);
+      transition: width .12s linear;
+    }
+
+    .done{
+      display:none;
+      margin-top:12px;
+      padding:12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(16,22,28,.22);
+    }
+    .doneTitle{ margin:0 0 8px; font-weight:900; font-size:13px; }
+    .doneSub{ margin:0; color: rgba(233,238,246,.72); font-size:12px; line-height:1.4; }
+
+    .actions{
+      margin-top:12px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    .mutedSmall{
+      margin-top:10px;
+      font-size:11px;
+      color: rgba(233,238,246,.65);
+      line-height:1.4;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo">A</div> Morphopolis</div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="btn" id="cancelBtn" type="button">Cancel</button>
+      <a class="btn btn-yellow" href="/project/index.html">Back to Review</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Regenerate 2D Plan</h1>
+    <div class="sub">Rebuilding the 2D layout using your active constraints (simulated real response).</div>
+
+    <section class="card" aria-label="Regeneration status">
+      <div class="row" style="align-items:center;">
+        <div id="stepText" style="font-weight:900;">Starting…</div>
+        <div class="pill"><b id="pctText">0%</b> complete</div>
+      </div>
+
+      <div class="bar" aria-label="Regeneration progress">
+        <span id="barFill"></span>
+      </div>
+
+      <div class="row" style="margin-top:12px;">
+        <div class="pill">Min Room Size: <b><span id="minRoomShow">12</span>m²</b></div>
+        <div class="pill">ADA: <b id="adaShow">ON</b></div>
+        <div class="pill">Solar: <b id="solarShow">ON</b></div>
+      </div>
+
+      <div class="done" id="doneBox">
+        <p class="doneTitle">Regeneration Complete</p>
+        <p class="doneSub">A refreshed 2D plan is ready to review. Returning will keep your saved constraint values.</p>
+
+        <div class="actions">
+          <a class="btn" href="/project/modify-2d.html">Modify 2D Again</a>
+          <a class="btn btn-yellow" href="/project/index.html">Return to Review</a>
+        </div>
+      </div>
+
+      <div class="mutedSmall">
+        Tip: This page saves status to <b>localStorage</b> so you can track when the last regeneration happened.
+      </div>
+    </section>
+  </main>
+
+  <script src="./assets/ui-actions.js" defer></script>
+
+  <script>
+    (function(){
+      const toast = (m) => window.appToast ? window.appToast(m) : console.log(m);
+
+      const barFill = document.getElementById('barFill');
+      const pctText = document.getElementById('pctText');
+      const stepText = document.getElementById('stepText');
+      const doneBox = document.getElementById('doneBox');
+      const cancelBtn = document.getElementById('cancelBtn');
+
+      // Read saved constraints from your index sidebar (stored earlier)
+      const minRoom = parseFloat(localStorage.getItem('minRoomSize') || '12');
+      const ada = (localStorage.getItem('constraint_ada') ?? 'true') === 'true';
+      const solar = (localStorage.getItem('constraint_solar') ?? 'true') === 'true';
+
+      document.getElementById('minRoomShow').textContent = (Math.round(minRoom * 10) / 10).toString().replace(/\.0$/, '');
+      document.getElementById('adaShow').textContent = ada ? 'ON' : 'OFF';
+      document.getElementById('solarShow').textContent = solar ? 'ON' : 'OFF';
+
+      const steps = [
+        { at: 8,  text: 'Initializing regeneration pipeline…' },
+        { at: 22, text: 'Applying room size constraints…' },
+        { at: 40, text: 'Recalculating adjacency + circulation…' },
+        { at: 58, text: 'Optimizing daylight + openings…' },
+        { at: 76, text: 'Validating constraints & compliance…' },
+        { at: 92, text: 'Finalizing regenerated 2D plan…' }
+      ];
+
+      let value = 0;
+      let stepIndex = 0;
+      let cancelled = false;
+
+      // Mark started
+      localStorage.setItem('regen2d_status', 'running');
+      localStorage.setItem('regen2d_startedAt', new Date().toISOString());
+      toast('Regenerating 2D plan…');
+
+      function setProgress(v){
+        value = Math.max(0, Math.min(100, v));
+        barFill.style.width = value + '%';
+        pctText.textContent = value + '%';
+
+        if (stepIndex < steps.length && value >= steps[stepIndex].at) {
+          stepText.textContent = steps[stepIndex].text;
+          stepIndex++;
+        }
+      }
+
+      const timer = setInterval(() => {
+        if (cancelled) return;
+        setProgress(value + 2);
+
+        if (value >= 100) {
+          clearInterval(timer);
+          localStorage.setItem('regen2d_status', 'done');
+          localStorage.setItem('regen2d_doneAt', new Date().toISOString());
+          stepText.textContent = 'Done. Plan regenerated successfully.';
+          doneBox.style.display = 'block';
+          toast('2D regeneration complete');
+        }
+      }, 130);
+
+      cancelBtn.addEventListener('click', () => {
+        const ok = confirm('Cancel 2D regeneration and return to review?');
+        if (!ok) { toast('Cancel aborted'); return; }
+
+        cancelled = true;
+        clearInterval(timer);
+        localStorage.setItem('regen2d_status', 'cancelled');
+        localStorage.setItem('regen2d_cancelledAt', new Date().toISOString());
+        toast('Regeneration cancelled');
+        setTimeout(() => window.location.assign('/project/index.html'), 250);
+      });
+    })();
+  </script>
+  <script src="assets/app-preferences.js" defer></script>
+  <script src="/project/assets/support-global.js" defer></script>
+  <div id="pagerSlot"></div>
+<script src="/project/assets/js/pager.js" defer></script>
+</body>
+</html>

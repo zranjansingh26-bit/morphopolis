@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Morphopolis • Settings</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/project/assets/support-global.css">
+<link rel="stylesheet" href="/project/assets/css/pager.css">
+  <style>
+    :root{
+      --ink:#e9eef6;
+      --muted:rgba(233,238,246,.70);
+      --line:rgba(255,255,255,.10);
+      --yellow:#f0cf1a;
+      --yellow2:#d8b90f;
+      --shadow: 0 18px 40px rgba(0,0,0,.32);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background: linear-gradient(#2c2e34, #2a2c32);
+      color:var(--ink);
+      min-height:100vh;
+    }
+    .topbar{
+      height:56px;
+      background: linear-gradient(#213447, #1f3041);
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 14px;
+      gap:12px;
+    }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:900; }
+    .logo{
+      width:28px;height:28px;border-radius:8px;
+      background:var(--yellow);
+      display:grid;place-items:center;
+      color:#1b1b1b;font-weight:900;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+    }
+    .actions{ display:flex; gap:10px; align-items:center; }
+    a{ color:inherit; text-decoration:none; }
+
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;
+      height:34px;padding:0 12px;border-radius:10px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.06);
+      font-weight:900;font-size:12px;
+      transition:.12s ease;
+      white-space:nowrap;
+    }
+    .btn:hover{ background:rgba(255,255,255,.09); transform:translateY(-1px); }
+    .btn-yellow{
+      background:var(--yellow);
+      color:#1b1b1b;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+    }
+    .btn-yellow:hover{ background:var(--yellow2); }
+
+    main{ max-width:980px; margin:0 auto; padding:18px 14px 30px; }
+    h1{ margin:0; font-size:18px; font-weight:900; }
+    .sub{ margin:6px 0 0; color:var(--muted); font-size:12px; }
+
+    .card{
+      margin-top:14px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      box-shadow: var(--shadow);
+      padding:14px;
+    }
+
+    .row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:10px 6px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(16,22,28,.28);
+      margin-top:10px;
+      flex-wrap:wrap;
+    }
+    .row .left{ min-width:240px; }
+    .row .t{ font-weight:900; font-size:12px; }
+    .row .m{ margin-top:4px; font-size:11px; color:var(--muted); }
+
+    .toggle{
+      display:flex; align-items:center; gap:10px;
+      font-weight:900; font-size:12px;
+    }
+    .toggle input{ width:18px; height:18px; accent-color: var(--yellow); cursor:pointer; }
+
+    .note{
+      margin-top:12px;
+      font-size:11px;
+      color: rgba(233,238,246,.65);
+    }
+
+    body.reduce-motion *{ transition:none !important; animation:none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo">A</div> Morphopolis</div>
+    <div class="actions">
+      <a class="btn" href="home.html">Home</a>
+      <a class="btn" href="profile.html">Profile</a>
+      <a class="btn btn-yellow" href="index.html">Back to Review</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Settings</h1>
+    <div class="sub">Preferences saved locally for this browser.</div>
+
+    <section class="card">
+      <div class="row">
+        <div class="left">
+          <div class="t">Reduce Motion</div>
+          <div class="m">Disables UI animations and transitions.</div>
+        </div>
+        <label class="toggle">
+          <input id="reduceMotion" type="checkbox" />
+          <span id="reduceMotionLabel">OFF</span>
+        </label>
+      </div>
+
+      <div class="row">
+        <div class="left">
+          <div class="t">Reset Local Preferences</div>
+          <div class="m">Clears Reduce Motion + approval state for demo/testing.</div>
+        </div>
+        <button class="btn" id="resetBtn" type="button">Reset</button>
+      </div>
+
+      <div class="note" id="savedNote"></div>
+    </section>
+  </main>
+
+  <script>
+    (function(){
+      const reduceMotion = document.getElementById('reduceMotion');
+      const reduceMotionLabel = document.getElementById('reduceMotionLabel');
+      const note = document.getElementById('savedNote');
+      const resetBtn = document.getElementById('resetBtn');
+
+      function applyReduceMotion(on){
+        document.body.classList.toggle('reduce-motion', on);
+        localStorage.setItem('reduceMotion', String(on));
+        reduceMotion.checked = on;
+        reduceMotionLabel.textContent = on ? 'ON' : 'OFF';
+        note.textContent = 'Saved: Reduce Motion = ' + (on ? 'ON' : 'OFF');
+      }
+
+      const saved = localStorage.getItem('reduceMotion') === 'true';
+      applyReduceMotion(saved);
+
+      reduceMotion.addEventListener('change', () => applyReduceMotion(reduceMotion.checked));
+
+      resetBtn.addEventListener('click', () => {
+        localStorage.removeItem('reduceMotion');
+        localStorage.removeItem('planApproved');
+        localStorage.removeItem('approvedAt');
+        applyReduceMotion(false);
+        note.textContent = 'Local preferences cleared.';
+      });
+    })();
+  </script>
+  <script src="assets/app-preferences.js" defer></script>
+  <script src="/project/assets/support-global.js" defer></script>
+  <div id="pagerSlot"></div>
+<script src="/project/assets/js/pager.js" defer></script>
+</body>
+</html>

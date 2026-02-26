@@ -1,0 +1,30 @@
+/* Global click response toast */
+.appToast{
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 9999;
+
+  max-width: min(560px, calc(100vw - 24px));
+  padding: 10px 12px;
+  border-radius: 12px;
+
+  background: rgba(16,22,28,.88);
+  border: 1px solid rgba(255,255,255,.12);
+  color: rgba(233,238,246,.92);
+
+  box-shadow: 0 18px 40px rgba(0,0,0,.35);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .01em;
+
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .15s ease, transform .15s ease;
+}
+
+.appToast.is-show{
+  opacity: 1;
+  transform: translateX(-50%) translateY(-2px);
+}

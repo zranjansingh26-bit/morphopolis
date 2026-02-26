@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="/project/">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Morphopolis • Support</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/ui-actions.css">
+  <link rel="stylesheet" href="assets/support-global.css">
+<link rel="stylesheet" href="/project/assets/css/pager.css">
+  <style>
+    :root{
+      --ink:#e9eef6;
+      --muted:rgba(233,238,246,.70);
+      --line:rgba(255,255,255,.10);
+      --yellow:#f0cf1a;
+      --yellow2:#d8b90f;
+      --shadow: 0 18px 40px rgba(0,0,0,.30);
+      --r:16px;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background: radial-gradient(1000px 520px at 50% 15%, rgba(255,255,255,.06), rgba(0,0,0,0)),
+                  linear-gradient(#2c2e34,#2a2c32);
+      color:var(--ink);
+      min-height:100vh;
+    }
+    a{ color:inherit; text-decoration:none; }
+
+    header{
+      height:56px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 14px;
+      gap:12px;
+      background: linear-gradient(#213447, #1f3041);
+      border-bottom:1px solid rgba(255,255,255,.10);
+    }
+    header .title{
+      font-weight:900;
+      font-size:16px;
+      letter-spacing:.01em;
+    }
+    header .back{
+      color: rgba(240,207,26,.95);
+      font-weight:900;
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    main{
+      max-width:1180px;
+      margin:0 auto;
+      padding:26px 14px 40px;
+    }
+
+    .hero{
+      text-align:center;
+      padding: 8px 0 10px;
+    }
+    .hero h1{
+      margin:0;
+      font-size:46px;
+      font-weight:900;
+      letter-spacing:-.02em;
+      line-height:1.05;
+    }
+    .hero p{
+      margin:10px 0 0;
+      color: var(--muted);
+      font-size:13px;
+      line-height:1.4;
+    }
+
+    /* Search bar */
+    .searchRow{
+      margin: 18px auto 0;
+      max-width: 760px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(16,22,28,.26);
+      box-shadow: var(--shadow);
+    }
+    .searchRow svg{ width:18px;height:18px; opacity:.75; }
+    .searchRow input{
+      flex:1;
+      min-width:0;
+      height:40px;
+      border:0;
+      outline:none;
+      background:transparent;
+      color:var(--ink);
+      font-weight:700;
+      font-size:13px;
+    }
+    .pill{
+      height:30px;
+      padding:0 10px;
+      border-radius:999px;
+      border:1px solid rgba(240,207,26,.20);
+      background: rgba(240,207,26,.12);
+      color: rgba(240,207,26,.90);
+      font-weight:900;
+      font-size:10px;
+      letter-spacing:.08em;
+      white-space:nowrap;
+    }
+
+    .popular{
+      margin-top:10px;
+      text-align:center;
+      font-size:12px;
+      color: rgba(233,238,246,.55);
+    }
+    .popular b{ color: rgba(240,207,26,.85); }
+
+    .sectionHead{
+      margin-top:28px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .sectionHead h2{
+      margin:0;
+      font-size:20px;
+      font-weight:900;
+    }
+    .sectionHead a{
+      color: rgba(240,207,26,.90);
+      font-weight:900;
+      font-size:12px;
+    }
+
+    /* Tutorials grid */
+    .tutorialGrid{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:14px;
+    }
+    .tCard{
+      border-radius:16px;
+      overflow:hidden;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow);
+      position:relative;
+      min-height:210px;
+      cursor:pointer;
+      transition:.12s ease;
+      display:block;
+    }
+    .tCard:hover{ transform:translateY(-1px); background: rgba(255,255,255,.08); }
+
+    /* Thumbnail image */
+    .tThumb{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      opacity:.95;
+      filter:saturate(1.05) contrast(1.05) brightness(.95);
+      transform: scale(1.02);
+    }
+
+    /* Overlay gradient for text readability */
+    .tGrad{
+      position:absolute;
+      inset:0;
+      background: linear-gradient(to top, rgba(0,0,0,.62), rgba(0,0,0,.08));
+    }
+
+    /* Play button */
+    .tPlay{
+      position:absolute;
+      left:14px;
+      top:14px;
+      width:44px;
+      height:44px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(0,0,0,.35);
+      display:grid;
+      place-items:center;
+      backdrop-filter: blur(6px);
+    }
+    .tPlay svg{ width:18px;height:18px; }
+
+    .tTime{
+      position:absolute;
+      right:10px; top:10px;
+      font-size:10px;
+      font-weight:900;
+      padding:4px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.35);
+      color: rgba(233,238,246,.88);
+      backdrop-filter: blur(6px);
+    }
+
+    .tTitle{
+      position:absolute;
+      left:12px; bottom:14px; right:12px;
+      font-weight:900;
+      font-size:14px;
+      line-height:1.2;
+      z-index:2;
+    }
+    .tSub{
+      position:absolute;
+      left:12px; bottom:38px; right:12px;
+      font-size:11px;
+      color: rgba(233,238,246,.72);
+      z-index:2;
+    }
+
+    /* FAQ + Contact layout */
+    .grid2{
+      margin-top:18px;
+      display:grid;
+      grid-template-columns: 1.45fr .9fr;
+      gap:14px;
+      align-items:start;
+    }
+
+    .faqCard, .contactCard{
+      background: rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:16px;
+      box-shadow: var(--shadow);
+      padding:14px;
+    }
+
+    .faqItem{
+      border-radius:14px;
+      border:1px solid rgba(240,207,26,.12);
+      background: rgba(16,22,28,.18);
+      padding:12px;
+      margin-top:12px;
+      cursor:pointer;
+      transition:.12s ease;
+    }
+    .faqItem:hover{ background: rgba(255,255,255,.06); transform: translateY(-1px); }
+    .faqQ{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-weight:900;
+      font-size:13px;
+    }
+    .faqA{
+      margin-top:10px;
+      font-size:12px;
+      color: rgba(233,238,246,.65);
+      line-height:1.45;
+      display:none;
+    }
+    .faqItem.is-open .faqA{ display:block; }
+    .chev{ opacity:.75; font-weight:900; }
+
+    /* Contact form */
+    .cTitle{ margin:0; font-weight:900; font-size:16px; }
+    .field{ margin-top:12px; }
+    .label{
+      font-size:10px;
+      letter-spacing:.10em;
+      color: rgba(233,238,246,.55);
+      font-weight:900;
+      text-transform:uppercase;
+      margin-bottom:6px;
+    }
+    select, input[type="text"], textarea{
+      width:100%;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(16,22,28,.22);
+      color: rgba(233,238,246,.92);
+      padding:10px 12px;
+      outline:none;
+      font-weight:700;
+      font-size:12px;
+    }
+    textarea{ min-height:110px; resize:vertical; }
+
+    .drop{
+      margin-top:12px;
+      border-radius:14px;
+      border:1px dashed rgba(255,255,255,.18);
+      background: rgba(16,22,28,.18);
+      padding:16px;
+      color: rgba(233,238,246,.55);
+      font-size:12px;
+      text-align:center;
+    }
+
+    .submit{
+      margin-top:12px;
+      width:100%;
+      height:44px;
+      border-radius:12px;
+      border:1px solid rgba(0,0,0,.10);
+      background: var(--yellow);
+      color:#1b1b1b;
+      font-weight:900;
+      cursor:pointer;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+      transition:.12s ease;
+    }
+    .submit:hover{ background: var(--yellow2); transform:translateY(-1px); }
+
+    footer{
+      margin-top:22px;
+      padding:18px 0 0;
+      border-top:1px solid rgba(255,255,255,.06);
+      color: rgba(233,238,246,.45);
+      font-size:11px;
+      display:flex;
+      justify-content:center;
+      gap:22px;
+      flex-wrap:wrap;
+      text-align:center;
+    }
+
+    /* ===== Video modal ===== */
+    .videoModal{
+      position:fixed;
+      inset:0;
+      z-index:30000;
+      display:none;
+    }
+    .videoModal.is-open{ display:block; }
+    .videoModal__back{
+      position:absolute;
+      inset:0;
+      background: rgba(0,0,0,.62);
+      backdrop-filter: blur(6px);
+    }
+    .videoModal__card{
+      position:relative;
+      width:min(980px, calc(100vw - 24px));
+      margin: 8vh auto 0;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(16,22,28,.75);
+      box-shadow: 0 22px 70px rgba(0,0,0,.55);
+      overflow:hidden;
+    }
+    .videoModal__head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:12px 12px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      color: rgba(233,238,246,.90);
+    }
+    .videoModal__title{
+      font-weight:900;
+      font-size:13px;
+      letter-spacing:.02em;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      max-width: 760px;
+    }
+    .videoModal__close{
+      width:38px;height:38px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.06);
+      color: rgba(233,238,246,.92);
+      font-weight:900;
+      cursor:pointer;
+    }
+    .videoModal__close:hover{ background: rgba(255,255,255,.10); }
+    .videoModal__frame{
+      aspect-ratio: 16 / 9;
+      width:100%;
+      background:#000;
+    }
+    .videoModal__frame iframe{
+      width:100%;
+      height:100%;
+      border:0;
+      display:block;
+    }
+
+    @media (max-width: 980px){
+      .hero h1{ font-size:34px; }
+      .tutorialGrid{ grid-template-columns: 1fr; }
+      .grid2{ grid-template-columns: 1fr; }
+      .videoModal__card{ margin: 10vh auto 0; }
+      .videoModal__title{ max-width: 64vw; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="title">Morphopolis Support</div>
+    <a class="back" href="index.html"></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Support</h1>
+      <p>Search documentation, tutorials and workflow guides. Submit a ticket if you need help.</p>
+
+      <div class="searchRow">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" stroke="currentColor" stroke-width="2"/>
+          <path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" opacity=".85"/>
+        </svg>
+        <input id="supportSearch" type="search" placeholder="Search documentation, tutorials, and BIM guides…" />
+        <span class="pill">AI POWERED</span>
+      </div>
+
+      <div class="popular">
+        Popular: <b>Exporting to IFC</b>, <b>Neural Rendering</b>, <b>V‑Ray Bridge</b>
+      </div>
+    </section>
+
+    <div class="sectionHead">
+      <h2>Video Tutorials</h2>
+      <a href="#faq">Jump to FAQ →</a>
+    </div>
+
+    <!-- REAL video links + real thumbnails -->
+    <!-- Replace the YouTube IDs with your own tutorials later -->
+    <section class="tutorialGrid" id="tutorials">
+      <!-- Video 1 -->
+      <a class="tCard"
+         href="https://www.youtube.com/watch?v=YE7VzlLtp-4"
+         target="_blank"
+         rel="noopener"
+         data-title="Mastering Parametric Facades"
+         data-video="https://www.youtube.com/watch?v=YE7VzlLtp-4">
+        <img class="tThumb" src="https://img.youtube.com/vi/YE7VzlLtp-4/hqdefault.jpg" alt="Video thumbnail">
+        <div class="tGrad" aria-hidden="true"></div>
+        <div class="tPlay" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M9 7l10 5-10 5V7Z" fill="white" opacity=".92"/>
+          </svg>
+        </div>
+        <div class="tTime">12:45</div>
+        <div class="tSub">Tutorial</div>
+        <div class="tTitle">Mastering Parametric Facades</div>
+      </a>
+
+      <!-- Video 2 -->
+      <a class="tCard"
+         href="https://www.youtube.com/watch?v=eRsGyueVLvQ"
+         target="_blank"
+         rel="noopener"
+         data-title="Real-time Lighting Workflow"
+         data-video="https://www.youtube.com/watch?v=eRsGyueVLvQ">
+        <img class="tThumb" src="https://img.youtube.com/vi/eRsGyueVLvQ/hqdefault.jpg" alt="Video thumbnail">
+        <div class="tGrad" aria-hidden="true"></div>
+        <div class="tPlay" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M9 7l10 5-10 5V7Z" fill="white" opacity=".92"/>
+          </svg>
+        </div>
+        <div class="tTime">08:12</div>
+        <div class="tSub">Tutorial</div>
+        <div class="tTitle">Real-time Lighting Workflow</div>
+      </a>
+
+      <!-- Video 3 -->
+      <a class="tCard"
+         href="https://www.youtube.com/watch?v=R6MlUcmOul8"
+         target="_blank"
+         rel="noopener"
+         data-title="BIM Integration Workflow"
+         data-video="https://www.youtube.com/watch?v=R6MlUcmOul8">
+        <img class="tThumb" src="https://img.youtube.com/vi/R6MlUcmOul8/hqdefault.jpg" alt="Video thumbnail">
+        <div class="tGrad" aria-hidden="true"></div>
+        <div class="tPlay" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M9 7l10 5-10 5V7Z" fill="white" opacity=".92"/>
+          </svg>
+        </div>
+        <div class="tTime">15:30</div>
+        <div class="tSub">Tutorial</div>
+        <div class="tTitle">BIM Integration Workflow</div>
+      </a>
+    </section>
+
+    <div class="sectionHead" id="faq" style="margin-top:28px;">
+      <h2>Frequently Asked Questions</h2>
+    </div>
+
+    <section class="grid2">
+      <div class="faqCard" id="faqBox">
+        <div class="faqItem is-open">
+          <div class="faqQ">How do I export my project to BIM software? <span class="chev">⌄</span></div>
+          <div class="faqA">Use Export → IFC. For Revit workflows, keep BIM Integration ON in Account Settings.</div>
+        </div>
+
+        <div class="faqItem">
+          <div class="faqQ">What are the recommended system specs for AI rendering? <span class="chev">⌄</span></div>
+          <div class="faqA">16GB+ RAM, 6GB+ VRAM GPU recommended. Cloud generation works on any device.</div>
+        </div>
+
+        <div class="faqItem">
+          <div class="faqQ">Can I share my project library with my firm? <span class="chev">⌄</span></div>
+          <div class="faqA">Yes. Use Share and send your project URL or invite users into your workspace.</div>
+        </div>
+
+        <div class="faqItem">
+          <div class="faqQ">How accurate are the generated floor plans? <span class="chev">⌄</span></div>
+          <div class="faqA">They’re a starting point. Validate code compliance and refine using Modify 2D Plan.</div>
+        </div>
+
+        <div class="faqItem">
+          <div class="faqQ">Does Morphopolis support different architectural styles? <span class="chev">⌄</span></div>
+          <div class="faqA">Yes. Prompt for styles and apply material packs in the Viewer.</div>
+        </div>
+      </div>
+
+      <aside class="contactCard">
+        <h3 class="cTitle">Contact Support</h3>
+
+        <div class="field">
+          <div class="label">Subject</div>
+          <input id="subj" type="text" placeholder="Technical Issue / Billing / Feedback">
+        </div>
+
+        <div class="field">
+          <div class="label">Project Type</div>
+          <select id="ptype">
+            <option>Residential</option>
+            <option>Commercial</option>
+            <option>Urban / Masterplan</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="label">Description</div>
+          <textarea id="desc" placeholder="Describe your issue or question…"></textarea>
+        </div>
+
+        <div class="drop">
+          Attach file (demo)<br>
+          <input id="file" type="file" style="margin-top:10px; max-width:100%;">
+        </div>
+
+        <button class="submit" id="submitTicket" type="button">SUBMIT TICKET</button>
+      </aside>
+    </section>
+
+    <footer>
+      <a href="community.html">Community Forum</a>
+      <a href="status.html">System Status</a>
+      <a href="release-notes.html">Release Notes</a>
+      <span>© 2026 MORPHOPOLIS AI • ALL RIGHTS RESERVED</span>
+    </footer>
+  </main>
+
+  <!-- Video modal -->
+  <div class="videoModal" id="videoModal" aria-hidden="true">
+    <div class="videoModal__back" data-close="1"></div>
+    <div class="videoModal__card" role="dialog" aria-modal="true" aria-labelledby="videoTitle">
+      <div class="videoModal__head">
+        <div class="videoModal__title" id="videoTitle">Video</div>
+        <button class="videoModal__close" type="button" data-close="1" aria-label="Close">×</button>
+      </div>
+      <div class="videoModal__frame">
+        <iframe id="videoFrame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/ui-actions.js" defer></script>
+  <script src="assets/support-global.js" defer></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const toast = (m) => window.appToast ? window.appToast(m) : console.log(m);
+
+      // FAQ accordion
+      document.getElementById('faqBox').addEventListener('click', (e) => {
+        const item = e.target.closest('.faqItem');
+        if (!item) return;
+
+        const open = item.classList.contains('is-open');
+        document.querySelectorAll('.faqItem').forEach(x => x.classList.remove('is-open'));
+        item.classList.toggle('is-open', !open);
+      });
+
+      // Search filters tutorials and FAQs
+      const input = document.getElementById('supportSearch');
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+
+        document.querySelectorAll('.tCard').forEach(c => {
+          const t = (c.getAttribute('data-title') || '').toLowerCase();
+          c.style.display = t.includes(q) ? '' : 'none';
+        });
+
+        document.querySelectorAll('.faqItem').forEach(f => {
+          const t = f.textContent.toLowerCase();
+          f.style.display = t.includes(q) ? '' : 'none';
+        });
+      });
+
+      // Submit ticket (demo: save in localStorage)
+      document.getElementById('submitTicket').addEventListener('click', () => {
+        const payload = {
+          subject: document.getElementById('subj').value.trim(),
+          projectType: document.getElementById('ptype').value,
+          description: document.getElementById('desc').value.trim(),
+          at: new Date().toISOString()
+        };
+        localStorage.setItem('support_lastTicket', JSON.stringify(payload));
+        toast('Ticket submitted (demo)');
+      });
+
+      // ===== Video modal =====
+      const modal = document.getElementById('videoModal');
+      const frame = document.getElementById('videoFrame');
+      const title = document.getElementById('videoTitle');
+
+      function ytToEmbed(url){
+        try{
+          const u = new URL(url);
+          // youtube.com/watch?v=ID
+          const v = u.searchParams.get('v');
+          if (v) return `https://www.youtube.com/embed/${v}?autoplay=1&rel=0`;
+          // youtu.be/ID
+          if (u.hostname.includes('youtu.be')) {
+            const id = u.pathname.replace('/','');
+            return `https://www.youtube.com/embed/${id}?autoplay=1&rel=0`;
+          }
+          return url;
+        } catch {
+          return url;
+        }
+      }
+
+      function openVideo(videoUrl, videoTitle){
+        title.textContent = videoTitle || 'Video';
+        frame.src = ytToEmbed(videoUrl);
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden','false');
+        toast('Playing: ' + (videoTitle || 'Video'));
+      }
+
+      function closeVideo(){
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden','true');
+        frame.src = '';
+      }
+
+      // open modal when clicking tutorial (instead of leaving page)
+      document.querySelectorAll('.tCard').forEach(card => {
+        card.addEventListener('click', (e) => {
+          e.preventDefault();
+          openVideo(card.getAttribute('data-video'), card.getAttribute('data-title'));
+        });
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target && e.target.getAttribute('data-close') === '1') closeVideo();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('is-open')) closeVideo();
+      });
+    });
+  </script>
+  <div id="pagerSlot"></div>
+<script src="/project/assets/js/pager.js" defer></script>
+</body>
+</html>

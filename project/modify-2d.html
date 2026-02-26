@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Morphopolis • Modify 2D Plan</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/project/assets/support-global.css">
+<link rel="stylesheet" href="/project/assets/css/pager.css">
+  <!-- Toast + global responses -->
+  <link rel="stylesheet" href="./assets/ui-actions.css">
+
+  <style>
+    :root{
+      --ink:#e9eef6;
+      --muted:rgba(233,238,246,.70);
+      --line:rgba(255,255,255,.10);
+      --yellow:#f0cf1a;
+      --yellow2:#d8b90f;
+      --shadow: 0 18px 40px rgba(0,0,0,.32);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background: linear-gradient(#2c2e34, #2a2c32);
+      color:var(--ink);
+      min-height:100vh;
+    }
+    a{ color:inherit; text-decoration:none; }
+
+    .topbar{
+      height:56px;
+      background: linear-gradient(#213447, #1f3041);
+      border-bottom:1px solid var(--line);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:0 14px;
+      gap:12px;
+    }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:900; }
+    .logo{
+      width:28px;height:28px;border-radius:8px;background:var(--yellow);
+      display:grid;place-items:center;color:#1b1b1b;font-weight:900;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+    }
+    .top-actions{ display:flex; gap:10px; align-items:center; }
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      height:34px; padding:0 12px; border-radius:10px;
+      border:1px solid rgba(255,255,255,.10);
+      background:rgba(255,255,255,.06);
+      font-weight:900; font-size:12px;
+      transition:.12s ease;
+      white-space:nowrap;
+      cursor:pointer;
+    }
+    .btn:hover{ background:rgba(255,255,255,.09); transform:translateY(-1px); }
+    .btn-yellow{
+      background:var(--yellow);
+      color:#1b1b1b;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+    }
+    .btn-yellow:hover{ background:var(--yellow2); }
+
+    main{
+      max-width:1200px;
+      margin:0 auto;
+      padding:16px 14px 26px;
+    }
+
+    .title{ margin:0; font-size:18px; font-weight:900; }
+    .sub{ margin:6px 0 0; font-size:12px; color:var(--muted); }
+
+    .layout{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns: 1.4fr .6fr;
+      gap:14px;
+      min-height: 70vh;
+    }
+
+    .card{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:14px;
+      box-shadow: var(--shadow);
+      padding:14px;
+      min-width:0;
+    }
+
+    /* Canvas */
+    .canvasWrap{
+      position:relative;
+      border-radius:14px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.10);
+      background: radial-gradient(1000px 480px at 50% 30%, rgba(90,160,170,.20), rgba(0,0,0,.18));
+      height: 520px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .planImg{
+      max-width:92%;
+      max-height:92%;
+      width:auto;
+      height:auto;
+      object-fit:contain;
+      transform-origin:center;
+      transition: transform .12s ease;
+      opacity:.95;
+      filter: contrast(1.05) brightness(.98);
+    }
+
+    /* marker */
+    .marker{
+      position:absolute;
+      width:10px;height:10px;border-radius:999px;
+      background: var(--yellow);
+      box-shadow: 0 0 0 3px rgba(240,207,26,.18);
+      transform: translate(-50%,-50%);
+      pointer-events:none;
+    }
+
+    .canvasHud{
+      position:absolute;
+      left:12px; top:12px;
+      background: rgba(16,22,28,.62);
+      border:1px solid rgba(255,255,255,.12);
+      padding:10px 12px;
+      border-radius:12px;
+      font-size:11px;
+      color: rgba(233,238,246,.88);
+      display:flex;
+      flex-direction:column;
+      gap:3px;
+    }
+    .canvasHud b{ color: rgba(240,207,26,.95); }
+
+    .zoomStack{
+      position:absolute;
+      right:12px; bottom:12px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .zbtn{
+      width:34px;height:34px;border-radius:10px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(16,22,28,.62);
+      color: rgba(233,238,246,.92);
+      font-weight:900;
+      cursor:pointer;
+    }
+    .zbtn.yellow{
+      background: var(--yellow);
+      color:#1b1b1b;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+    }
+
+    /* Tools */
+    .sectionTitle{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.03em;
+      margin:0 0 10px;
+      color: rgba(233,238,246,.88);
+    }
+
+    .toolGrid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .tool{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      font-weight:900;
+      font-size:12px;
+      cursor:pointer;
+      user-select:none;
+      transition:.12s ease;
+      text-align:center;
+    }
+    .tool:hover{ background: rgba(255,255,255,.09); transform:translateY(-1px); }
+    .tool.is-active{
+      border-color: rgba(240,207,26,.45);
+      box-shadow: 0 12px 26px rgba(0,0,0,.18);
+      background: rgba(255,255,255,.10);
+    }
+
+    /* Constraints editor */
+    .row{
+      margin-top:10px;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(16,22,28,.25);
+    }
+    .rowHead{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-size:12px;
+      color: rgba(233,238,246,.82);
+    }
+    .rowHead b{ color: rgba(240,207,26,.95); }
+
+    .range{
+      margin-top:10px;
+      width:100%;
+      accent-color: var(--yellow);
+    }
+
+    .checks{
+      margin-top:10px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .check{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:12px;
+      color: rgba(233,238,246,.80);
+      cursor:pointer;
+      user-select:none;
+    }
+    .check input{ width:16px; height:16px; accent-color: var(--yellow); cursor:pointer; }
+
+    .actions{
+      margin-top:12px;
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+
+    /* Processing overlay */
+    .procOverlay{
+      position:fixed;
+      inset:0;
+      z-index:10001;
+      display:none;
+      place-items:center;
+      background: rgba(0,0,0,.40);
+      backdrop-filter: blur(5px);
+    }
+    .procOverlay.is-show{ display:grid; }
+    .procCard{
+      width:min(460px, calc(100vw - 24px));
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(16,22,28,.78);
+      padding:14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.45);
+    }
+    .procTitle{ margin:0; font-weight:900; font-size:13px; }
+    .procSub{ margin:8px 0 0; font-size:12px; color: rgba(233,238,246,.75); }
+
+    @media (max-width: 980px){
+      .layout{ grid-template-columns: 1fr; }
+      .canvasWrap{ height: 420px; }
+    }
+
+    body.reduce-motion *{ transition:none !important; animation:none !important; }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo">A</div> Morphopolis</div>
+    <div class="top-actions">
+     <a class="btn" href="/project/index.html">Back to Review</a>
+      <a class="btn btn-yellow" href="./generate-3d-model.html">Generate 3D</a>
+    </div>
+  </header>
+
+  <main>
+    <h1 class="title">Modify 2D Plan</h1>
+    <p class="sub">Select a tool, click on the plan to apply changes (demo markers), then save.</p>
+
+    <section class="layout">
+      <!-- LEFT: CANVAS -->
+      <div class="card">
+        <div class="canvasWrap" id="canvas">
+          <div class="canvasHud">
+            <div>Tool: <b id="toolName">Select Tool</b></div>
+            <div>Markers: <b id="markerCount">0</b></div>
+          </div>
+
+          <img
+  id="planImg"
+  class="planImg"
+  src="./assets/modify2d-plan.jpg"
+  alt="2D plan"
+  onerror="this.style.display='none'; document.getElementById('imgMissing').style.display='block';"
+/>
+
+<div id="imgMissing" style="
+  display:none;
+  position:absolute;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:18px;
+  color:rgba(240,207,26,.95);
+  font-weight:900;
+">
+  Image not found:<br>
+  <span style="color:rgba(233,238,246,.75); font-weight:700;">./assets/floorplan.png</span>
+</div>
+
+          <div class="zoomStack">
+            <button class="zbtn yellow" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+            <button class="zbtn" id="zoomOut" type="button" aria-label="Zoom out">−</button>
+            <button class="zbtn" id="clearMarks" type="button" aria-label="Clear markers">×</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn" id="discardBtn" type="button">Discard</button>
+          <button class="btn btn-yellow" id="saveBtn" type="button">Save &amp; Return</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: TOOLS + CONSTRAINTS -->
+      <aside class="card">
+        <h2 class="sectionTitle">TOOLS</h2>
+        <div class="toolGrid" id="toolGrid">
+          <button class="tool" type="button" data-tool="Move Wall">Move Wall</button>
+          <button class="tool" type="button" data-tool="Add Door">Add Door</button>
+          <button class="tool" type="button" data-tool="Add Window">Add Window</button>
+          <button class="tool" type="button" data-tool="Place Marker">Place Marker</button>
+        </div>
+
+        <div class="row" style="margin-top:14px;">
+          <div class="rowHead">
+            <div>Minimum Room Size</div>
+            <div><b><span id="minRoomVal">12</span>m²</b></div>
+          </div>
+          <input class="range" id="minRoomRange" type="range" min="6" max="30" step="0.5" value="12" />
+        </div>
+
+        <div class="row">
+          <div class="rowHead">
+            <div>Constraints</div>
+            <div style="font-size:11px;color:var(--muted);">Saved automatically</div>
+          </div>
+          <div class="checks">
+            <label class="check">
+              <input id="ada" type="checkbox" checked>
+              ADA Compliance
+            </label>
+            <label class="check">
+              <input id="solar" type="checkbox" checked>
+              Max Solar Gain
+            </label>
+          </div>
+        </div>
+
+        <p class="sub" style="margin-top:12px;">
+          This page stores edits in <b>localStorage</b> (demo “real response”). Hook to backend later if needed.
+        </p>
+      </aside>
+    </section>
+  </main>
+
+  <!-- Processing overlay -->
+  <div class="procOverlay" id="procOverlay" aria-hidden="true">
+    <div class="procCard" role="status" aria-live="polite" aria-atomic="true">
+      <p class="procTitle" id="procTitle">Saving…</p>
+      <p class="procSub" id="procSub">Applying edits and updating plan version</p>
+    </div>
+  </div>
+
+  <script src="./assets/ui-actions.js" defer></script>
+
+  <script>
+    (function(){
+      const toast = (msg) => window.appToast ? window.appToast(msg) : console.log(msg);
+
+      // Reduce motion preference
+      const reduce = localStorage.getItem('reduceMotion') === 'true';
+      document.body.classList.toggle('reduce-motion', reduce);
+
+      // Elements
+      const canvas = document.getElementById('canvas');
+      const planImg = document.getElementById('planImg');
+
+      const toolGrid = document.getElementById('toolGrid');
+      const toolName = document.getElementById('toolName');
+      const markerCount = document.getElementById('markerCount');
+
+      const zoomIn = document.getElementById('zoomIn');
+      const zoomOut = document.getElementById('zoomOut');
+      const clearMarks = document.getElementById('clearMarks');
+
+      const saveBtn = document.getElementById('saveBtn');
+      const discardBtn = document.getElementById('discardBtn');
+
+      const minRoomRange = document.getElementById('minRoomRange');
+      const minRoomVal = document.getElementById('minRoomVal');
+      const ada = document.getElementById('ada');
+      const solar = document.getElementById('solar');
+
+      const overlay = document.getElementById('procOverlay');
+      const procTitle = document.getElementById('procTitle');
+      const procSub = document.getElementById('procSub');
+
+      // State
+      let activeTool = null;
+      let scale = 1;
+      let marks = [];
+
+      // Restore constraints from localStorage
+      const savedMin = localStorage.getItem('minRoomSize');
+      if (savedMin) minRoomRange.value = savedMin;
+
+      const savedAda = localStorage.getItem('constraint_ada');
+      if (savedAda !== null) ada.checked = (savedAda === 'true');
+
+      const savedSolar = localStorage.getItem('constraint_solar');
+      if (savedSolar !== null) solar.checked = (savedSolar === 'true');
+
+      function fmt(v){
+        const n = Math.round(parseFloat(v) * 10) / 10;
+        return String(n).endsWith('.0') ? String(n).slice(0,-2) : String(n);
+      }
+
+      function renderConstraints(){
+        minRoomVal.textContent = fmt(minRoomRange.value);
+        localStorage.setItem('minRoomSize', String(minRoomRange.value));
+      }
+
+      function setTool(name){
+        activeTool = name;
+        toolName.textContent = name || 'Select Tool';
+
+        toolGrid.querySelectorAll('.tool').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.tool === name);
+        });
+
+        toast(`Tool selected: ${name}`);
+      }
+
+      function showOverlay(title, sub){
+        procTitle.textContent = title;
+        procSub.textContent = sub;
+        overlay.classList.add('is-show');
+        overlay.setAttribute('aria-hidden', 'false');
+      }
+
+      function hideOverlay(){
+        overlay.classList.remove('is-show');
+        overlay.setAttribute('aria-hidden', 'true');
+      }
+
+      function applyZoom(){
+        planImg.style.transform = `scale(${scale})`;
+      }
+
+      function addMarker(clientX, clientY){
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        const m = document.createElement('div');
+        m.className = 'marker';
+        m.style.left = x + 'px';
+        m.style.top = y + 'px';
+        canvas.appendChild(m);
+
+        marks.push(m);
+        markerCount.textContent = String(marks.length);
+
+        // persist marker count (demo)
+        localStorage.setItem('modify2d_markerCount', String(marks.length));
+      }
+
+      // Tool selection
+      toolGrid.addEventListener('click', (e) => {
+        const btn = e.target.closest('.tool');
+        if (!btn) return;
+        setTool(btn.dataset.tool);
+      });
+
+      // Canvas click response
+      canvas.addEventListener('click', (e) => {
+        // ignore clicks on zoom buttons area
+        if (e.target.closest('.zoomStack')) return;
+
+        if (!activeTool) {
+          toast('Select a tool first');
+          return;
+        }
+
+        if (activeTool === 'Place Marker') {
+          addMarker(e.clientX, e.clientY);
+          toast('Marker placed');
+          return;
+        }
+
+        // demo responses for other tools
+        toast(`${activeTool}: click registered`);
+      });
+
+      // Zoom buttons
+      zoomIn.addEventListener('click', () => {
+        scale = Math.min(2.2, +(scale + 0.1).toFixed(2));
+        applyZoom();
+        toast('Zoom in');
+      });
+
+      zoomOut.addEventListener('click', () => {
+        scale = Math.max(0.6, +(scale - 0.1).toFixed(2));
+        applyZoom();
+        toast('Zoom out');
+      });
+
+      clearMarks.addEventListener('click', () => {
+        marks.forEach(m => m.remove());
+        marks = [];
+        markerCount.textContent = '0';
+        localStorage.setItem('modify2d_markerCount', '0');
+        toast('Markers cleared');
+      });
+
+      // Constraint changes
+      minRoomRange.addEventListener('input', () => {
+        renderConstraints();
+        toast(`Minimum Room Size: ${minRoomVal.textContent}m²`);
+      });
+
+      ada.addEventListener('change', () => {
+        localStorage.setItem('constraint_ada', String(ada.checked));
+        toast(`ADA Compliance: ${ada.checked ? 'ON' : 'OFF'}`);
+      });
+
+      solar.addEventListener('change', () => {
+        localStorage.setItem('constraint_solar', String(solar.checked));
+        toast(`Max Solar Gain: ${solar.checked ? 'ON' : 'OFF'}`);
+      });
+
+      // Save / Discard
+      discardBtn.addEventListener('click', () => {
+        const ok = confirm('Discard changes and return to review?');
+        if (!ok) { toast('Discard cancelled'); return; }
+        toast('Changes discarded');
+        window.location.assign('./index.html');
+      });
+
+      saveBtn.addEventListener('click', () => {
+        const ok = confirm('Save changes and return to review?');
+        if (!ok) { toast('Save cancelled'); return; }
+
+        // "Real response": persist a version stamp + tool state
+        localStorage.setItem('last2dEditAt', new Date().toISOString());
+        localStorage.setItem('last2dEditTool', activeTool || '');
+        localStorage.setItem('last2dEditMarkers', String(marks.length));
+
+        showOverlay('Saving 2D edits…', 'Applying changes and updating plan version');
+        toast('Saving…');
+
+        setTimeout(() => {
+          hideOverlay();
+          toast('Saved. Returning to review…');
+          setTimeout(() => window.location.assign('./index.html'), 220);
+        }, 900);
+      });
+
+      // init
+      renderConstraints();
+      applyZoom();
+
+      // Restore marker count display (demo)
+      const savedCount = parseInt(localStorage.getItem('modify2d_markerCount') || '0', 10);
+      if (!Number.isNaN(savedCount) && savedCount > 0) {
+        markerCount.textContent = String(savedCount);
+        // (markers themselves not restored visually; only count is persisted)
+      }
+    })();
+  </script>
+  <script src="assets/app-preferences.js" defer></script>
+  <script src="/project/assets/support-global.js" defer></script>
+  <div id="pagerSlot"></div>
+<script src="/project/assets/js/pager.js" defer></script>
+</body>
+</html>

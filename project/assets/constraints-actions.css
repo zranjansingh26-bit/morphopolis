@@ -1,0 +1,49 @@
+/* Makes the existing .bar act like a real slider without changing the design */
+.bar-wrap{
+  position: relative;
+}
+
+/* Invisible slider placed on top of the bar to capture drag/click */
+.bar-range{
+  position:absolute;
+  left:0;
+  top:-10px;
+  width:100%;
+  height:24px;
+  opacity:0;              /* invisible, design unchanged */
+  cursor:pointer;
+}
+
+/* Simple processing overlay (for Generate 3D / Regenerate) */
+.procOverlay{
+  position:fixed;
+  inset:0;
+  z-index:10001;
+  display:none;
+  place-items:center;
+  background: rgba(0,0,0,.40);
+  backdrop-filter: blur(5px);
+}
+
+.procOverlay.is-show{ display:grid; }
+
+.procOverlay__card{
+  width:min(460px, calc(100vw - 24px));
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.10);
+  background: rgba(16,22,28,.78);
+  padding:14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.45);
+}
+
+.procOverlay__title{
+  margin:0;
+  font-weight:900;
+  font-size:13px;
+}
+
+.procOverlay__sub{
+  margin:8px 0 0;
+  font-size:12px;
+  color: rgba(233,238,246,.75);
+}

@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Morphopolis AI • Generate 3D Model</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/project/assets/support-global.css">
+<link rel="stylesheet" href="/project/assets/css/pager.css">
+  <!-- (optional but recommended) your toast system -->
+  <link rel="stylesheet" href="/project/assets/ui-actions.css">
+
+  <style>
+    :root{
+      --bg:#111318;
+      --top:#243449;
+      --top2:#1f2c3d;
+
+      --left:#203043;
+      --left2:#1c2939;
+
+      --panel:#0f1116;
+      --panel2:#0b0d11;
+
+      --ink:rgba(233,238,246,.94);
+      --muted:rgba(233,238,246,.62);
+      --muter:rgba(233,238,246,.45);
+
+      --line:rgba(255,255,255,.10);
+      --line2:rgba(255,255,255,.07);
+
+      --yellow:#f0cf1a;
+      --yellow2:#d8b90f;
+
+      --good:#22c55e;
+      --danger:#ef4444;
+
+      --shadow: 0 22px 60px rgba(0,0,0,.45);
+      --r:14px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background: radial-gradient(1200px 700px at 55% 20%, rgba(255,255,255,.05), rgba(0,0,0,0)),
+                  linear-gradient(#13161c,#0f1116);
+      color:var(--ink);
+      overflow:hidden;
+    }
+    a{ color:inherit; text-decoration:none; }
+    button{ font:inherit; color:inherit; }
+
+    /* ---------- Topbar ---------- */
+    .topbar{
+      height:56px;
+      background: linear-gradient(var(--top), var(--top2));
+      border-bottom:1px solid var(--line2);
+      display:flex;
+      align-items:center;
+      padding:0 14px;
+      gap:14px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width:260px;
+    }
+    .brandIcon{
+      width:34px;height:34px;border-radius:10px;
+      background:var(--yellow);
+      display:grid;place-items:center;
+      color:#1b1b1b;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+      font-weight:900;
+    }
+    .brandText{
+      font-weight:900;
+      letter-spacing:.12em;
+      font-size:14px;
+      opacity:.95;
+    }
+
+    .topnav{
+      flex:1;
+      display:flex;
+      justify-content:flex-end;
+      gap:26px;
+      font-size:13px;
+      font-weight:700;
+      color:rgba(233,238,246,.78);
+    }
+    .topnav a:hover{ color:rgba(233,238,246,.95); }
+
+    .topRight{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-left:10px;
+    }
+    .btnAccount{
+      height:34px;
+      padding:0 14px;
+      border-radius:10px;
+      background:var(--yellow);
+      color:#1b1b1b;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+      font-weight:900;
+      font-size:12px;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .btnAccount:hover{ background:var(--yellow2); }
+    .avatar{
+      width:32px;height:32px;border-radius:999px;
+      background:linear-gradient(#ffe3b0,#d18a2d);
+      border:2px solid rgba(255,255,255,.14);
+    }
+
+    /* ---------- App layout ---------- */
+    .app{
+      height:calc(100vh - 56px);
+      display:grid;
+      grid-template-columns: 320px 1fr 70px;
+    }
+
+    /* ---------- Left logs ---------- */
+    .left{
+      background: linear-gradient(var(--left), var(--left2));
+      border-right:1px solid var(--line2);
+      display:flex;
+      flex-direction:column;
+      min-width:0;
+    }
+    .leftPad{ padding:16px 16px 12px; }
+    .leftTitle{
+      font-weight:900;
+      letter-spacing:.12em;
+      font-size:12px;
+      color:rgba(240,207,26,.75);
+    }
+    .leftSub{
+      margin-top:6px;
+      font-size:10px;
+      color:rgba(233,238,246,.45);
+      letter-spacing:.08em;
+    }
+
+    .logs{
+      margin-top:14px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      padding:0 10px 10px;
+      overflow:auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,.18) transparent;
+    }
+    .logItem{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 10px;
+      border-radius:10px;
+      border:1px solid transparent;
+      color:rgba(233,238,246,.70);
+      font-size:11px;
+      line-height:1.1;
+      background: rgba(255,255,255,.02);
+      transition:.12s ease;
+      user-select:none;
+    }
+    .logItem .dot{
+      width:10px;height:10px;border-radius:999px;
+      border:2px solid rgba(233,238,246,.30);
+      opacity:.9;
+      flex:0 0 auto;
+    }
+    .logItem.is-done .dot{
+      border-color: rgba(34,197,94,.75);
+    }
+    .logItem.is-active{
+      background: rgba(255,255,255,.06);
+      border-color: rgba(240,207,26,.22);
+      color: rgba(240,207,26,.92);
+    }
+
+    .gpuBox{
+      margin-top:auto;
+      padding:12px 16px 10px;
+      border-top:1px solid rgba(240,207,26,.14);
+    }
+    .gpuRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      color:rgba(233,238,246,.72);
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:.06em;
+    }
+    .gpuBar{
+      margin-top:10px;
+      height:4px;border-radius:999px;
+      background: rgba(255,255,255,.14);
+      overflow:hidden;
+    }
+    .gpuBar > span{
+      display:block;height:100%;
+      width:84%;
+      background: rgba(70,210,220,.95);
+    }
+
+    .bottomStatus{
+      height:34px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:0 16px;
+      border-top:1px solid rgba(255,255,255,.06);
+      background: rgba(0,0,0,.18);
+      font-size:10px;
+      color:rgba(233,238,246,.55);
+      letter-spacing:.04em;
+    }
+    .bottomStatus .ok{
+      display:flex; align-items:center; gap:8px;
+    }
+    .okDot{
+      width:10px;height:10px;border-radius:999px;
+      background: rgba(34,197,94,.95);
+      box-shadow:0 0 0 3px rgba(34,197,94,.15);
+    }
+
+    /* ---------- Center stage ---------- */
+    .center{
+      background: radial-gradient(1000px 600px at 50% 30%, rgba(255,255,255,.03), rgba(0,0,0,0)),
+                  linear-gradient(#101216, #0c0e12);
+      position:relative;
+      overflow:hidden;
+    }
+    .centerInner{
+      height:100%;
+      padding:22px 22px 16px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .hero{
+      padding:8px 8px 0;
+    }
+    .hero h1{
+      margin:0;
+      font-size:44px;
+      font-weight:900;
+      letter-spacing:-.02em;
+      text-shadow: 0 16px 40px rgba(0,0,0,.35);
+    }
+    .heroSub{
+      margin-top:8px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color: rgba(240,207,26,.85);
+      text-transform:uppercase;
+    }
+    .heroSub .yDot{
+      width:7px;height:7px;border-radius:999px;
+      background: var(--yellow);
+      box-shadow:0 0 0 3px rgba(240,207,26,.14);
+    }
+
+    .stage{
+      flex:1;
+      display:grid;
+      place-items:center;
+      position:relative;
+      border-radius:16px;
+      background: radial-gradient(900px 520px at 50% 40%, rgba(255,255,255,.04), rgba(0,0,0,.15));
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+      overflow:hidden;
+      min-height:320px;
+    }
+
+    /* background rings */
+    .rings{
+      position:absolute;
+      inset:-100px;
+      background:
+        radial-gradient(circle at 50% 55%, rgba(240,207,26,.12), transparent 42%),
+        radial-gradient(circle at 50% 55%, rgba(80,210,220,.10), transparent 52%),
+        radial-gradient(circle at 50% 55%, rgba(255,255,255,.08), transparent 60%);
+      opacity:.65;
+      pointer-events:none;
+    }
+
+    /* model image */
+    .modelWrap{
+      width:min(520px, 62%);
+      aspect-ratio: 1 / 1;
+      position:relative;
+      display:grid;
+      place-items:center;
+      border-radius:12px;
+      overflow:hidden;
+      background: rgba(255,255,255,.03);
+      box-shadow: 0 18px 60px rgba(0,0,0,.35);
+    }
+    .modelImg{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+      opacity:.95;
+      filter: contrast(1.05) brightness(.98);
+    }
+
+    /* overlay diamonds / circle like screenshot */
+    .overlay{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      display:grid;
+      place-items:center;
+      mix-blend-mode:screen;
+      opacity:.65;
+    }
+    .diamond{
+      position:absolute;
+      width:80%;
+      height:80%;
+      border-radius:14px;
+      border:2px solid rgba(240,207,26,.65);
+      transform: rotate(24deg);
+    }
+    .diamond2{
+      position:absolute;
+      width:88%;
+      height:88%;
+      border-radius:14px;
+      border:2px solid rgba(80,210,220,.55);
+      transform: rotate(-18deg);
+    }
+    .target{
+      position:absolute;
+      width:36%;
+      height:36%;
+      border-radius:999px;
+      border:4px solid rgba(80,210,220,.55);
+    }
+
+    /* bottom progress */
+    .progressBlock{
+      padding:0 10px 4px;
+    }
+    .progTop{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:14px;
+      margin-top:2px;
+    }
+    .progCol{
+      min-width:0;
+    }
+    .progLabel{
+      font-size:10px;
+      color:rgba(233,238,246,.45);
+      letter-spacing:.10em;
+      font-weight:900;
+      text-transform:uppercase;
+    }
+    .progStatus{
+      margin-top:4px;
+      font-size:13px;
+      font-weight:800;
+      color:rgba(233,238,246,.90);
+    }
+    .progPct{
+      text-align:right;
+    }
+    .progPct .val{
+      margin-top:4px;
+      font-size:18px;
+      font-weight:900;
+      color: rgba(240,207,26,.95);
+    }
+
+    .progBar{
+      margin-top:10px;
+      height:6px;
+      border-radius:999px;
+      background: rgba(255,255,255,.10);
+      overflow:hidden;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+    }
+    .progBar > span{
+      display:block;height:100%;
+      width:68%;
+      background: rgba(240,207,26,.95);
+    }
+
+    .progBottom{
+      margin-top:10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:14px;
+      font-size:10px;
+      color:rgba(233,238,246,.50);
+      letter-spacing:.05em;
+      text-transform:uppercase;
+    }
+
+    .note{
+      margin-top:8px;
+      font-size:11px;
+      color:rgba(233,238,246,.55);
+      text-align:center;
+    }
+
+    .footerLine{
+      position:absolute;
+      left:0; right:0; bottom:0;
+      height:34px;
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      padding:0 14px;
+      color:rgba(233,238,246,.35);
+      font-size:10px;
+      letter-spacing:.10em;
+      border-top:1px solid rgba(255,255,255,.05);
+      background: rgba(0,0,0,.10);
+    }
+
+    /* ---------- Right toolbar ---------- */
+    .right{
+      background: linear-gradient(#1b1f27, #151820);
+      border-left:1px solid rgba(255,255,255,.06);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:18px;
+      padding:16px 0;
+    }
+    .rtbtn{
+      width:44px;height:44px;border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+      transition:.12s ease;
+    }
+    .rtbtn:hover{ transform:translateY(-1px); background: rgba(255,255,255,.10); }
+    .rtbtn svg{ width:20px;height:20px; opacity:.85; }
+    .rtsep{
+      width:40px;height:1px;
+      background: rgba(255,255,255,.10);
+      margin:2px 0;
+      opacity:.5;
+    }
+    .rtspacer{ flex:1; }
+    .rtbtn.danger{
+      background: rgba(239,68,68,.10);
+      border-color: rgba(239,68,68,.20);
+    }
+    .rtbtn.danger:hover{ background: rgba(239,68,68,.16); }
+
+    /* ---------- Modal ---------- */
+    .modal{
+      position:fixed;
+      inset:0;
+      z-index:20000;
+      display:none;
+    }
+    .modal.is-open{ display:block; }
+    .modalBack{
+      position:absolute; inset:0;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(5px);
+    }
+    .modalCard{
+      position:relative;
+      width:min(520px, calc(100vw - 26px));
+      margin: 10vh auto 0;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: linear-gradient(#223246, #203043);
+      box-shadow: var(--shadow);
+      padding:14px;
+    }
+    .modalTitle{
+      margin:0;
+      font-size:14px;
+      font-weight:900;
+      letter-spacing:.02em;
+    }
+    .modalSub{
+      margin:6px 0 0;
+      font-size:12px;
+      color: rgba(233,238,246,.72);
+      line-height:1.35;
+    }
+    .modalActions{
+      margin-top:12px;
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .mBtn{
+      height:36px;
+      padding:0 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color: rgba(233,238,246,.92);
+      font-weight:900;
+      font-size:12px;
+      cursor:pointer;
+    }
+    .mBtn:hover{ background: rgba(255,255,255,.10); }
+    .mBtn.yellow{
+      background: var(--yellow);
+      color:#1b1b1b;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+    }
+    .mBtn.yellow:hover{ background: var(--yellow2); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 980px){
+      body{ overflow:auto; }
+      .app{
+        height:auto;
+        min-height:calc(100vh - 56px);
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+      }
+      .left{ order:2; }
+      .center{ order:1; min-height:520px; }
+      .right{
+        order:3;
+        flex-direction:row;
+        justify-content:center;
+        gap:12px;
+        padding:12px;
+      }
+      .rtspacer{ display:none; }
+      .hero h1{ font-size:34px; }
+      .modelWrap{ width:min(520px, 86%); }
+      .footerLine{ position:static; }
+    }
+
+    @media (max-width: 520px){
+      .brand{ min-width:auto; }
+      .topnav{ display:none; }
+      .hero h1{ font-size:28px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brandIcon" aria-hidden="true">A</div>
+      <div class="brandText">MORPHOPOLIS AI</div>
+    </div>
+
+    <nav class="topnav" aria-label="Top navigation">
+      <a href="/project/projects.html">Projects</a>
+      <a href="/project/studio.html">Studio</a>
+      <a href="/project/library.html">Library</a>
+    </nav>
+
+    <div class="topRight">
+      <a class="btnAccount" href="/project/account.html">ACCOUNT</a>
+      <a class="avatar" href="/project/profile.html" aria-label="Profile"></a>
+    </div>
+  </header>
+
+  <!-- APP -->
+  <div class="app">
+    <!-- LEFT -->
+    <aside class="left" aria-label="Technical logs">
+      <div class="leftPad">
+        <div class="leftTitle">TECHNICAL LOGS</div>
+        <div class="leftSub">LIVE PROCESSING STREAM v4.2.0</div>
+      </div>
+
+      <div class="logs" id="logList">
+        <div class="logItem is-done"><span class="dot"></span> Initializing neural engine…</div>
+        <div class="logItem is-done"><span class="dot"></span> Fetching environmental data…</div>
+        <div class="logItem is-done"><span class="dot"></span> Analyzing spatial geometry…</div>
+        <div class="logItem is-active" data-step="active"><span class="dot"></span> Optimizing structural meshes…</div>
+        <div class="logItem"><span class="dot"></span> Calculating light paths…</div>
+        <div class="logItem"><span class="dot"></span> Applying material mapping…</div>
+        <div class="logItem"><span class="dot"></span> Finalizing voxel export…</div>
+      </div>
+
+      <div class="gpuBox">
+        <div class="gpuRow">
+          <div>GPU LOAD</div>
+          <div id="gpuPct">84%</div>
+        </div>
+        <div class="gpuBar" aria-label="GPU Load">
+          <span id="gpuBar"></span>
+        </div>
+      </div>
+
+      <div class="bottomStatus">
+        <div class="ok"><span class="okDot"></span> CLOUD ENGINE READY</div>
+        <div>LATENCY: <span id="latency">12MS</span></div>
+      </div>
+    </aside>
+
+    <!-- CENTER -->
+    <main class="center" aria-label="3D generation stage">
+      <div class="centerInner">
+        <div class="hero">
+          <h1 id="projectTitle">Zenith Pavilion</h1>
+          <div class="heroSub">
+            <span class="yDot" aria-hidden="true"></span>
+            <span id="subTitle">3D GENERATION IN PROGRESS</span>
+          </div>
+        </div>
+
+        <section class="stage" id="stage">
+          <div class="rings" aria-hidden="true"></div>
+
+          <div class="modelWrap">
+            <!-- Replace with your image -->
+            <img class="modelImg" id="modelImg" src="/project/assets/generate3d/model.png" alt="3D generation preview" />
+
+            <div class="overlay" aria-hidden="true">
+              <div class="diamond"></div>
+              <div class="diamond2"></div>
+              <div class="target"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="progressBlock" aria-label="Progress">
+          <div class="progTop">
+            <div class="progCol">
+              <div class="progLabel">STATUS</div>
+              <div class="progStatus" id="statusText">Refining Structural Integrity</div>
+            </div>
+
+            <div class="progCol progPct">
+              <div class="progLabel">PROGRESS</div>
+              <div class="val"><span id="pctText">68</span>%</div>
+            </div>
+          </div>
+
+          <div class="progBar" aria-label="Progress bar">
+            <span id="barFill" style="width:68%"></span>
+          </div>
+
+          <div class="progBottom">
+            <div>EST. TIME: <span id="etaText">45</span> SECONDS REMAINING</div>
+            <div>ITERATION <span id="iterText">1,204</span> / <span id="iterMax">2,000</span></div>
+          </div>
+
+          <div class="note">You can leave this page. We'll notify you when ready.</div>
+        </section>
+      </div>
+
+      <div class="footerLine">MORPHOPOLIS v1.0.4-STABLE</div>
+    </main>
+
+    <!-- RIGHT TOOLBAR -->
+    <aside class="right" aria-label="Right toolbar">
+      <button class="rtbtn" id="gearBtn" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M19.4 15a8 8 0 0 0 .1-2l2-1.2-2-3.5-2.3.7a7.8 7.8 0 0 0-1.7-1l-.3-2.4H11l-.3 2.4a7.8 7.8 0 0 0-1.7 1l-2.3-.7-2 3.5 2 1.2a8 8 0 0 0 .1 2l-2 1.2 2 3.5 2.3-.7c.5.4 1.1.7 1.7 1l.3 2.4h4l.3-2.4c.6-.3 1.2-.6 1.7-1l2.3.7 2-3.5-2-1.2Z"
+                stroke="currentColor" stroke-width="1.1" opacity=".85"/>
+        </svg>
+      </button>
+
+      <button class="rtbtn" id="fsBtn" type="button" aria-label="Fullscreen">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5" stroke="currentColor" stroke-width="1.8" opacity=".9"/>
+        </svg>
+      </button>
+
+      <div class="rtsep" aria-hidden="true"></div>
+
+      <button class="rtbtn" id="pauseBtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" fill="none" id="pauseIcon">
+          <path d="M7 5h3v14H7V5Zm7 0h3v14h-3V5Z" fill="currentColor" opacity=".9"/>
+        </svg>
+      </button>
+
+      <div class="rtspacer"></div>
+
+      <button class="rtbtn danger" id="cancelBtn" type="button" aria-label="Cancel">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M7 7l10 10M17 7 7 17" stroke="currentColor" stroke-width="2" opacity=".9"/>
+        </svg>
+      </button>
+    </aside>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal" id="settingsModal" aria-hidden="true">
+    <div class="modalBack" data-close="1"></div>
+    <div class="modalCard" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+      <h3 class="modalTitle" id="mTitle">Generation Settings</h3>
+      <p class="modalSub">
+        Demo controls (real response). These settings are stored in localStorage.
+      </p>
+
+      <div style="margin-top:12px; border:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.05); border-radius:12px; padding:12px;">
+        <label style="display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:12px; color:rgba(233,238,246,.84);">
+          <span>Reduce Motion</span>
+          <input id="reduceMotion" type="checkbox" style="width:18px;height:18px; accent-color: var(--yellow);">
+        </label>
+      </div>
+
+      <div class="modalActions">
+        <button class="mBtn" type="button" data-close="1">Close</button>
+        <a class="mBtn yellow" href="/project/settings.html">Open Settings Page</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- your toast handler -->
+  <script src="/project/assets/ui-actions.js" defer></script>
+
+ <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const toast = (m) => window.appToast ? window.appToast(m) : console.log(m);
+
+  // ===== Redirect config (CHANGE THIS LATER when you give the next page)
+  
+  const REDIRECT_URL_ON_COMPLETE = "/project/viewer.html";
+  const REDIRECT_DELAY_MS = 1200;
+
+  // ----- Elements
+  const pctText = document.getElementById('pctText');
+  const barFill = document.getElementById('barFill');
+  const etaText = document.getElementById('etaText');
+  const iterText = document.getElementById('iterText');
+  const iterMax = document.getElementById('iterMax');
+  const statusText = document.getElementById('statusText');
+
+  const gpuPct = document.getElementById('gpuPct');
+  const gpuBar = document.getElementById('gpuBar');
+  const latency = document.getElementById('latency');
+
+  const logList = document.getElementById('logList');
+  const logs = Array.from(logList.querySelectorAll('.logItem'));
+
+  const gearBtn = document.getElementById('gearBtn');
+  const fsBtn = document.getElementById('fsBtn');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const cancelBtn = document.getElementById('cancelBtn');
+
+  const stage = document.getElementById('stage');
+  const modal = document.getElementById('settingsModal');
+  const reduceMotion = document.getElementById('reduceMotion');
+
+  // ----- State init (resume if user returns)
+  let pct = Math.max(0, Math.min(100, parseInt(localStorage.getItem('gen3d_pct') || '68', 10)));
+  let iter = parseInt(localStorage.getItem('gen3d_iter') || '1204', 10);
+  const maxIter = 2000;
+  iterMax.textContent = maxIter.toLocaleString();
+
+  let paused = (localStorage.getItem('gen3d_paused') === 'true');
+  let completed = (localStorage.getItem('gen3d_status') === 'done');
+  let redirectScheduled = false;
+
+  // Restore reduce motion
+  const rmSaved = localStorage.getItem('reduceMotion') === 'true';
+  reduceMotion.checked = rmSaved;
+  document.body.classList.toggle('reduce-motion', rmSaved);
+
+  // ----- Helpers
+  const steps = [
+    "Refining Structural Integrity",
+    "Optimizing Structural Meshes",
+    "Calculating Light Paths",
+    "Applying Material Mapping",
+    "Finalizing Voxel Export",
+    "Packaging Model Output"
+  ];
+
+  function render(){
+    pctText.textContent = String(pct);
+    barFill.style.width = pct + '%';
+
+    const remaining = Math.max(0, Math.round((100 - pct) * 0.65));
+    etaText.textContent = String(remaining);
+
+    iterText.textContent = iter.toLocaleString();
+    statusText.textContent = steps[Math.min(steps.length - 1, Math.floor((pct/100) * steps.length))];
+
+    // GPU + latency (visual realism)
+    const gpu = Math.max(64, Math.min(97, 78 + Math.round(Math.sin(Date.now()/900) * 10) + Math.round(pct/10)));
+    gpuPct.textContent = gpu + '%';
+    gpuBar.style.width = gpu + '%';
+
+    const lat = Math.max(8, Math.min(24, 12 + Math.round(Math.sin(Date.now()/700) * 4)));
+    latency.textContent = lat + 'MS';
+  }
+
+  function setActiveLog(idx){
+    logs.forEach((l,i) => {
+      l.classList.toggle('is-active', i === idx);
+      if (i < idx) l.classList.add('is-done');
+    });
+  }
+
+  function openModal(){
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+  }
+  function closeModal(){
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  function scheduleRedirect(){
+    if (redirectScheduled) return;
+    redirectScheduled = true;
+
+    // Avoid redirect loop if user returns to this page later
+    if (!sessionStorage.getItem('gen3d_redirected_once')) {
+      sessionStorage.setItem('gen3d_redirected_once', '1');
+      toast('Complete. Redirecting…');
+      setTimeout(() => {
+        window.location.assign(REDIRECT_URL_ON_COMPLETE);
+      }, REDIRECT_DELAY_MS);
+    }
+  }
+
+  function onComplete(){
+    pct = 100;
+    completed = true;
+    paused = true;
+
+    localStorage.setItem('gen3d_pct', '100');
+    localStorage.setItem('gen3d_paused', 'true');
+    localStorage.setItem('gen3d_status', 'done');
+    localStorage.setItem('gen3d_doneAt', new Date().toISOString());
+
+    const sub = document.getElementById('subTitle');
+    if (sub) {
+      sub.textContent = '3D GENERATION COMPLETE';
+      sub.style.color = 'rgba(34,197,94,.92)';
+    }
+
+    etaText.textContent = '0';
+    statusText.textContent = 'Packaging Model Output';
+    render();
+
+    scheduleRedirect();
+  }
+
+  // ----- Modal events
+  modal.addEventListener('click', (e) => {
+    if (e.target && e.target.getAttribute('data-close') === '1') closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
+  });
+  reduceMotion.addEventListener('change', () => {
+    localStorage.setItem('reduceMotion', String(reduceMotion.checked));
+    document.body.classList.toggle('reduce-motion', reduceMotion.checked);
+    toast('Reduce Motion: ' + (reduceMotion.checked ? 'ON' : 'OFF'));
+  });
+
+  // ----- Toolbar actions
+  gearBtn.addEventListener('click', () => {
+    openModal();
+    toast('Settings opened');
+  });
+
+  fsBtn.addEventListener('click', async () => {
+    try{
+      if (!document.fullscreenElement) {
+        await stage.requestFullscreen();
+        toast('Fullscreen enabled');
+      } else {
+        await document.exitFullscreen();
+        toast('Fullscreen disabled');
+      }
+    } catch {
+      toast('Fullscreen not available');
+    }
+  });
+
+  pauseBtn.addEventListener('click', () => {
+    if (completed) return; // no pause after done
+    paused = !paused;
+    localStorage.setItem('gen3d_paused', String(paused));
+    toast(paused ? 'Generation paused' : 'Generation resumed');
+  });
+
+  // ----- Simulated progress loop
+  let logIndex = 3; // "Optimizing structural meshes…"
+  setActiveLog(logIndex);
+
+  let timer = null;
+
+  cancelBtn.addEventListener('click', () => {
+    const ok = confirm('Cancel 3D generation and return to review?');
+    if (!ok) return;
+
+    if (timer) clearInterval(timer);
+    localStorage.setItem('gen3d_status', 'cancelled');
+    toast('Generation cancelled');
+    setTimeout(() => window.location.assign('/project/index.html'), 250);
+  });
+
+  function tick(){
+    if (!paused && !completed) {
+      pct = Math.min(100, pct + 1);
+      iter = Math.min(maxIter, iter + (8 + Math.floor(Math.random()*7)));
+
+      // update log highlight
+      if (pct === 72) logIndex = 4;
+      if (pct === 80) logIndex = 5;
+      if (pct === 90) logIndex = 6;
+      setActiveLog(logIndex);
+
+      localStorage.setItem('gen3d_pct', String(pct));
+      localStorage.setItem('gen3d_iter', String(iter));
+      localStorage.setItem('gen3d_status', pct >= 100 ? 'done' : 'running');
+
+      if (pct >= 100) {
+        if (timer) clearInterval(timer);
+        onComplete();
+        return;
+      }
+    }
+
+    render();
+  }
+
+  // If already complete when loading this page
+  if (pct >= 100 || completed) {
+    onComplete();
+    return;
+  }
+
+  toast(paused ? 'Generation paused' : '3D generation running');
+  render();
+  timer = setInterval(tick, 650);
+});
+</script>
+<script src="assets/app-preferences.js" defer></script>
+<script src="/project/assets/support-global.js" defer></script>
+<div id="pagerSlot"></div>
+<script src="/project/assets/js/pager.js" defer></script>
+</body>
+</html>

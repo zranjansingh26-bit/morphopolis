@@ -1,0 +1,960 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="/project/">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Morphopolis Viewer • Project Alpha</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+<link rel="stylesheet" href="/project/assets/support-global.css">
+<link rel="stylesheet" href="/project/assets/css/pager.css">
+  <!-- Toast system -->
+  <link rel="stylesheet" href="assets/ui-actions.css">
+
+  <style>
+    :root{
+      --ink: rgba(233,238,246,.94);
+      --muted: rgba(233,238,246,.62);
+      --line: rgba(255,255,255,.10);
+      --line2: rgba(255,255,255,.07);
+      --shadow: 0 22px 60px rgba(0,0,0,.45);
+
+      --yellow:#f0cf1a;
+      --yellow2:#d8b90f;
+
+      --top1:#243449;
+      --top2:#1f2c3d;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--ink);
+      background:#0f1116;
+      overflow:hidden; /* desktop */
+    }
+
+    a{ color:inherit; text-decoration:none; }
+    button{ font:inherit; color:inherit; }
+
+    /* ===== TOPBAR ===== */
+    .topbar{
+      height:56px;
+      background: linear-gradient(var(--top1), var(--top2));
+      border-bottom:1px solid var(--line2);
+      display:flex;
+      align-items:center;
+      padding:0 14px;
+      gap:14px;
+      position:relative;
+      z-index:20;
+    }
+    .brandLink{ display:flex; align-items:center; gap:12px; min-width:260px; }
+    .brandIcon{
+      width:34px;height:34px;border-radius:10px;
+      background:var(--yellow);
+      display:grid;place-items:center;
+      color:#1b1b1b;
+      font-weight:900;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+    }
+    .brandText{ font-weight:900; letter-spacing:.10em; font-size:14px; white-space:nowrap; }
+    .viewerText{ font-weight:800; letter-spacing:.12em; font-size:12px; color:rgba(233,238,246,.70); margin-left:6px; }
+
+    .projMeta{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:2px;
+      min-width:0;
+    }
+    .projMeta .p1{
+      font-weight:900;
+      letter-spacing:.10em;
+      color:rgba(240,207,26,.90);
+      font-size:12px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 520px;
+    }
+    .projMeta .p2{
+      font-size:10px;
+      color:rgba(233,238,246,.48);
+      letter-spacing:.08em;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 520px;
+    }
+
+    .topRight{ display:flex; align-items:center; gap:10px; }
+
+    .tabs{
+      display:flex;
+      gap:6px;
+      padding:4px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+    }
+    .tab{
+      height:32px;
+      padding:0 14px;
+      border-radius:10px;
+      border:1px solid transparent;
+      background: transparent;
+      font-weight:900;
+      font-size:12px;
+      color: rgba(233,238,246,.75);
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .tab.is-active{
+      background: var(--yellow);
+      color:#1b1b1b;
+      border-color: rgba(0,0,0,.10);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+    }
+
+    .iconBtn{
+      width:40px;height:40px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      display:grid;place-items:center;
+      transition:.12s ease;
+      cursor:pointer;
+    }
+    .iconBtn:hover{ background: rgba(255,255,255,.10); transform:translateY(-1px); }
+
+    .avatar{
+      width:34px;height:34px;border-radius:999px;
+      background: linear-gradient(#ffe3b0,#d18a2d);
+      border:2px solid rgba(255,255,255,.14);
+    }
+    svg{ width:18px;height:18px; }
+
+    /* ===== APP LAYOUT (DESKTOP) ===== */
+    .app{
+      height:calc(100vh - 56px);
+      display:grid;
+      grid-template-columns: 86px 1fr 380px; /* left rail / center / right panel */
+      gap:18px;
+      padding:18px;
+      padding-bottom: 92px; /* space for bottom bar */
+      position:relative;
+      background:
+        radial-gradient(1200px 700px at 55% 20%, rgba(255,255,255,.06), rgba(0,0,0,0)),
+        linear-gradient(#111318,#0f1116);
+      overflow:hidden;
+    }
+
+    /* ===== LEFT RAIL ===== */
+    .rail{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      align-items:center;
+      align-self:start;
+    }
+    .railBlock{
+      width:54px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(16,22,28,.55);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .railBtn{
+      width:54px;height:54px;
+      border:0;
+      background: transparent;
+      display:grid;place-items:center;
+      cursor:pointer;
+      transition:.12s ease;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      color: rgba(233,238,246,.85);
+      font-weight:900;
+    }
+    .railBtn:last-child{ border-bottom:0; }
+    .railBtn:hover{ background: rgba(255,255,255,.06); }
+    .railBtn.is-active{ background: var(--yellow); color:#1b1b1b; }
+
+    /* ===== CENTER AREA ===== */
+    .center{
+      min-width:0;
+      position:relative;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    /* Stats bar (top left like screenshot) */
+    .stats{
+      align-self:flex-start;
+      display:flex;
+      gap:18px;
+      padding:14px 16px;
+      border-radius:14px;
+      border:1px solid rgba(240,207,26,.30);
+      background: rgba(16,22,28,.55);
+      box-shadow: var(--shadow);
+      min-width: 420px;
+      max-width: 100%;
+    }
+    .stat{ min-width:0; padding-right:10px; }
+    .stat .k{
+      font-size:10px;
+      color: rgba(233,238,246,.55);
+      letter-spacing:.10em;
+      font-weight:900;
+      text-transform:uppercase;
+    }
+    .stat .v{
+      margin-top:6px;
+      font-size:18px;
+      font-weight:900;
+      color: rgba(233,238,246,.92);
+      white-space:nowrap;
+    }
+    .stat .v.yellow{
+      color: rgba(240,207,26,.95);
+      font-size:12px;
+      margin-top:10px;
+      letter-spacing:.08em;
+    }
+
+    /* Viewport wrapper that centers the frame */
+    .viewportWrap{
+      flex:1;
+      min-height:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:4px;
+    }
+
+    /* THIS IS YOUR CENTER FRAME */
+    .sceneStage{
+      width: min(980px, 100%);
+      height: min(560px, 100%);
+      aspect-ratio: 16 / 9;            /* keeps shape */
+      border-radius: 18px;
+
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(16,22,28,.25);
+      box-shadow: 0 22px 60px rgba(0,0,0,.45);
+      overflow:hidden;
+
+      display:flex;
+      align-items:center;
+      justify-content:center;
+
+      position:relative;
+    }
+
+    /* IMAGE FIX: perfectly centered and never covers fullscreen */
+    .sceneImg{
+      width:100%;
+      height:100%;
+      object-fit: contain;              /* IMPORTANT */
+      object-position: center;
+      display:block;
+      background: rgba(255,255,255,.05); /* small matte behind image */
+      filter: saturate(1.05) contrast(1.05);
+    }
+
+    /* AO vignette */
+    .sceneVignette{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      background: radial-gradient(900px 520px at 50% 55%, rgba(0,0,0,0), rgba(0,0,0,.35));
+      opacity: 0;
+      transition: opacity .12s ease;
+    }
+
+    /* Effects on the stage */
+    .sceneStage.is-wireframe .sceneImg{
+      filter: grayscale(.1) contrast(1.2) brightness(1.05);
+    }
+    .sceneStage.is-ao .sceneVignette{ opacity: 1; }
+
+    /* Blueprint/Analysis overlays ONLY (do not block 3D view unless active) */
+    .overlay{
+      position:absolute;
+      inset:0;
+      display:none;
+      z-index:4;
+      background: rgba(0,0,0,.35);
+      backdrop-filter: blur(2px);
+      align-items:center;
+      justify-content:center;
+      padding:14px;
+    }
+    .overlay.is-on{ display:flex; }
+
+    .overlayCard{
+      width:min(860px, 100%);
+      height:min(520px, 100%);
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(16,22,28,.72);
+      box-shadow: var(--shadow);
+      display:grid;
+      place-items:center;
+      padding:14px;
+      overflow:hidden;
+    }
+    .overlayCard img{
+      max-width:100%;
+      max-height:100%;
+      object-fit:contain;
+      display:block;
+      opacity:.95;
+    }
+
+    /* ===== RIGHT PANEL ===== */
+    .rightPanel{
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      overflow:auto;
+      padding-right:4px;
+    }
+    .panel{
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(16,22,28,.55);
+      box-shadow: var(--shadow);
+      padding:14px;
+      overflow:hidden;
+    }
+    .panelTitle{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:900;
+      letter-spacing:.10em;
+      font-size:12px;
+      color: rgba(240,207,26,.85);
+      text-transform:uppercase;
+      margin-bottom:10px;
+    }
+    .row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:10px 10px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.04);
+      margin-top:10px;
+    }
+    .row .t{ font-weight:800; font-size:13px; color: rgba(233,238,246,.90); }
+
+    .toggle{
+      width:46px;height:24px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.10);
+      position:relative;
+      cursor:pointer;
+      flex:0 0 auto;
+      outline:none;
+    }
+    .toggle::after{
+      content:"";
+      position:absolute;
+      top:3px; left:3px;
+      width:18px;height:18px;border-radius:999px;
+      background: rgba(233,238,246,.80);
+      transition:.12s ease;
+    }
+    .toggle.is-on{
+      background: rgba(240,207,26,.35);
+      border-color: rgba(240,207,26,.30);
+    }
+    .toggle.is-on::after{
+      left:25px;
+      background: rgba(240,207,26,.95);
+    }
+
+    input[type="range"]{ width:160px; accent-color: var(--yellow); }
+
+    .matHeader{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+    .badge{
+      font-size:10px; font-weight:900; letter-spacing:.08em;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color: rgba(233,238,246,.75);
+      text-transform:uppercase;
+    }
+    .matGrid{ display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+    .mat{
+      border-radius:12px;
+      border:2px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.06);
+      overflow:hidden;
+      cursor:pointer;
+      transition:.12s ease;
+    }
+    .mat:hover{ transform: translateY(-1px); background: rgba(255,255,255,.10); }
+    .mat.is-active{
+      border-color: rgba(240,207,26,.90);
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+    }
+    .matSwatch{ height:104px; background-size:cover; background-position:center; }
+    .matName{
+      padding:10px 10px;
+      font-weight:900;
+      font-size:10px;
+      letter-spacing:.10em;
+      color: rgba(240,207,26,.85);
+      text-transform:uppercase;
+      text-align:center;
+    }
+    .uploadBtn{
+      margin-top:12px;
+      width:100%;
+      height:44px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color: rgba(233,238,246,.85);
+      font-weight:900;
+      letter-spacing:.06em;
+      cursor:pointer;
+    }
+    .uploadBtn:hover{ background: rgba(255,255,255,.10); }
+
+    /* ===== BOTTOM BAR ===== */
+    .bottomBar{
+      position:absolute;
+      left:18px;
+      right:18px;
+      bottom:18px;
+      height:56px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(16,22,28,.62);
+      box-shadow: var(--shadow);
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:0 10px;
+      overflow:hidden;
+    }
+    .bbBtn{
+      height:40px;
+      padding:0 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color: rgba(233,238,246,.85);
+      font-weight:900;
+      font-size:12px;
+      white-space:nowrap;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      cursor:pointer;
+    }
+    .bbBtn:hover{ background: rgba(255,255,255,.10); }
+    .bbBtn.yellow{
+      background: var(--yellow);
+      color:#1b1b1b;
+      border:1px solid rgba(0,0,0,.10);
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+    }
+    .bbBtn.yellow:hover{ background: var(--yellow2); }
+
+    .bbSep{ width:1px; height:26px; background: rgba(255,255,255,.12); margin:0 4px; }
+    .bbRight{ margin-left:auto; display:flex; align-items:center; gap:10px; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1100px){
+      body{ overflow:auto; } /* allow scroll on smaller screens */
+      .app{
+        height:auto;
+        min-height:calc(100vh - 56px);
+        grid-template-columns: 1fr;
+        padding-bottom: 18px;
+      }
+      .rail{ display:none; }
+      .bottomBar{
+        position:static;
+        margin-top: 16px;
+        height:auto;
+        padding:10px;
+        flex-wrap:wrap;
+      }
+      .bbBtn{ flex:1 1 220px; justify-content:center; }
+      .bbRight{ margin-left:0; flex:1 1 220px; justify-content:flex-end; }
+      .stats{ min-width:0; width:100%; }
+      .rightPanel{ overflow:visible; padding-right:0; }
+      .viewportWrap{ min-height: 340px; }
+      .sceneStage{
+        width: min(980px, 100%);
+        height: auto;
+        max-height: 60vh;
+      }
+    }
+
+    @media (max-width: 560px){
+      .projMeta{ display:none; }
+      .tabs{ display:none; }
+      .bbRight{ justify-content:center; }
+      input[type="range"]{ width: 140px; }
+      .matGrid{ grid-template-columns:1fr; }
+    }
+
+    body.reduce-motion *{ transition:none !important; animation:none !important; }
+    /* Model switcher bar inside the center frame */
+.modelBar{
+  position:absolute;
+  left:12px;
+  right:12px;
+  top:12px;
+  z-index:6;
+
+  display:flex;
+  gap:10px;
+  align-items:center;
+
+  padding:10px;
+  border-radius:14px;
+  border:1px solid rgba(255,255,255,.12);
+  background: rgba(16,22,28,.70);
+  backdrop-filter: blur(6px);
+}
+
+.modelSelect{
+  flex:1;
+  height:38px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.06);
+  color: rgba(233,238,246,.92);
+  font-weight:900;
+  font-size:12px;
+  padding:0 10px;
+  outline:none;
+}
+
+.mBtn{
+  height:38px;
+  padding:0 12px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.06);
+  color: rgba(233,238,246,.92);
+  font-weight:900;
+  font-size:12px;
+  cursor:pointer;
+}
+.mBtn:hover{ background: rgba(255,255,255,.10); }
+
+/* Make sure model-viewer fills the frame */
+#sceneStage model-viewer{
+  width:100%;
+  height:100%;
+  display:block;
+}
+  </style>
+</head>
+
+<body>
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <a class="brandLink" href="home.html" aria-label="Morphopolis Home">
+      <div class="brandIcon" aria-hidden="true">A</div>
+      <div style="display:flex;align-items:baseline;gap:10px;">
+        <div class="brandText">MORPHOPOLIS</div>
+        <div class="viewerText">VIEWER</div>
+      </div>
+    </a>
+
+    <div class="projMeta">
+      <div class="p1">PROJECT ALPHA</div>
+      <div class="p2">ITERATION #42 • v1.0.4</div>
+    </div>
+
+    <div class="topRight">
+      <div class="tabs" role="tablist">
+        <button class="tab is-active" data-tab="3d" type="button">3D VIEW</button>
+        <button class="tab" data-tab="bp" type="button">BLUEPRINT</button>
+        <button class="tab" data-tab="an" type="button">ANALYSIS</button>
+      </div>
+
+      <button class="iconBtn" id="gearBtn" type="button" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M19.4 15a8 8 0 0 0 .1-2l2-1.2-2-3.5-2.3.7a7.8 7.8 0 0 0-1.7-1l-.3-2.4H11l-.3 2.4a7.8 7.8 0 0 0-1.7 1l-2.3-.7-2 3.5 2 1.2a8 8 0 0 0 .1 2l-2 1.2 2 3.5 2.3-.7c.5.4 1.1.7 1.7 1l.3 2.4h4l.3-2.4c.6-.3 1.2-.6 1.7-1l2.3.7 2-3.5-2-1.2Z"
+                stroke="currentColor" stroke-width="1.1" opacity=".85"/>
+        </svg>
+      </button>
+
+      <a class="avatar" href="profile.html" aria-label="Profile"></a>
+    </div>
+  </header>
+
+  <!-- APP -->
+  <div class="app">
+    <!-- LEFT RAIL -->
+    <aside class="rail" aria-label="Tool rail">
+      <div class="railBlock">
+        <button class="railBtn is-active" data-tool="orbit" type="button">O</button>
+        <button class="railBtn" data-tool="pan" type="button">P</button>
+        <button class="railBtn" data-tool="zoom" type="button">Z</button>
+        <button class="railBtn" data-tool="walk" type="button">W</button>
+      </div>
+      <div class="railBlock">
+        <button class="railBtn" id="resetBtn" type="button">↺</button>
+        <button class="railBtn" id="snapBtn" type="button">📷</button>
+      </div>
+    </aside>
+
+    <!-- CENTER -->
+    <main class="center">
+      <section class="stats" aria-label="Performance stats">
+        <div class="stat"><div class="k">FPS</div><div class="v" id="fpsVal">121.6</div></div>
+        <div class="stat"><div class="k">POLYGONS</div><div class="v">4.2M</div></div>
+        <div class="stat"><div class="k">DRAW CALLS</div><div class="v">182</div></div>
+        <div class="stat"><div class="k">LIGHTING</div><div class="v yellow">RAY-TRACED</div></div>
+      </section>
+
+      <div class="viewportWrap">
+        <section class="sceneStage" id="sceneStage" aria-label="Viewer viewport">
+          <!-- Center image -->
+     <!-- Model selector bar (inside the frame) -->
+<div class="modelBar">
+  <button class="mBtn" id="prevModel" type="button">Prev</button>
+
+ <select class="modelSelect" id="modelSelect" aria-label="Select 3D model">
+  <option value="assets/models/autumn_house.glb">autumn_house.glb</option>
+  <option value="assets/models/house.glb">house.glb</option>
+  <option value="assets/models/model.glb">model.glb</option>
+  <option value="assets/models/pubg_mobile_solo_squad_house.glb">pubg_mobile_solo_squad_house.glb</option>
+
+  <!-- NEW -->
+  <option value="assets/models/villa_1.glb">villa_1.glb</option>
+  <option value="assets/models/villa_2.glb">villa_2.glb</option>
+</select>
+
+  <button class="mBtn" id="nextModel" type="button">Next</button>
+</div>
+
+<!-- Real 3D viewer -->
+<model-viewer
+  id="mv"
+  src="assets/models/autumn_house.glb"
+  style="width:100%;height:100%;display:block;background:rgba(255,255,255,.03);"
+  camera-controls
+  shadow-intensity="1"
+  exposure="1.05"
+  tone-mapping="aces"
+  environment-image="https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr"
+  alt="3D Model">
+</model-viewer>
+
+          <!-- AO -->
+          <div class="sceneVignette" aria-hidden="true"></div>
+
+          <!-- BLUEPRINT overlay -->
+          <div class="overlay" id="bpOverlay" aria-hidden="true">
+            <div class="overlayCard">
+              <img id="bpImg" src="assets/floorplan.png" alt="Blueprint">
+              <div id="bpErr" style="display:none;color:rgba(240,207,26,.9);font-weight:900;">
+                Blueprint not found: <b>assets/floorplan.png</b>
+              </div>
+            </div>
+          </div>
+
+          <!-- ANALYSIS overlay -->
+          <div class="overlay" id="anOverlay" aria-hidden="true">
+            <div class="overlayCard" style="place-items:start;">
+              <div style="width:100%;">
+                <div style="font-weight:900;letter-spacing:.08em;color:rgba(240,207,26,.85);">ANALYSIS</div>
+                <div style="margin-top:10px;color:rgba(233,238,246,.75);font-size:12px;line-height:1.5;">
+                  Demo analysis panel (real response). Replace with your actual output.
+                  <ul style="margin:10px 0 0; padding-left:18px;">
+                    <li>Daylight score: 0.82</li>
+                    <li>Circulation efficiency: 0.76</li>
+                    <li>Material cost index: 1.05</li>
+                  </ul>
+                </div>
+                <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+                  <a class="bbBtn" href="index.html">Back to Review</a>
+                  <a class="bbBtn yellow" href="export.html">Export Report</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL -->
+    <aside class="rightPanel" aria-label="Right settings panel">
+      <section class="panel">
+        <div class="panelTitle">VIEWPORT SETTINGS</div>
+
+        <div class="row">
+          <div class="t">Wireframe Mode</div>
+          <div class="toggle" id="wireToggle" role="switch" aria-checked="false" tabindex="0"></div>
+        </div>
+
+        <div class="row">
+          <div class="t">Shadow Softness</div>
+          <input id="shadowRange" type="range" min="0" max="24" step="1" value="8" aria-label="Shadow softness">
+        </div>
+
+        <div class="row">
+          <div class="t">Ambient Occlusion</div>
+          <div class="toggle" id="aoToggle" role="switch" aria-checked="true" tabindex="0"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="matHeader">
+          <div class="panelTitle" style="margin:0;">MATERIALS</div>
+          <div class="badge">REAL-TIME</div>
+        </div>
+
+        <div class="matGrid" id="matGrid">
+          <div class="mat is-active" data-mat="Concrete">
+            <div class="matSwatch" style="background-image:linear-gradient(135deg,#e9e6de,#cfc8b8);"></div>
+            <div class="matName">CONCRETE</div>
+          </div>
+          <div class="mat" data-mat="Aluminum">
+            <div class="matSwatch" style="background-image:linear-gradient(135deg,#7f8b97,#3b4652);"></div>
+            <div class="matName">ALUMINUM</div>
+          </div>
+          <div class="mat" data-mat="Oak Wood">
+            <div class="matSwatch" style="background-image:linear-gradient(135deg,#b68656,#7b4e2f);"></div>
+            <div class="matName">OAK WOOD</div>
+          </div>
+          <div class="mat" data-mat="Frosted Glass">
+            <div class="matSwatch" style="background-image:linear-gradient(135deg,#98a9b5,#2b343d);"></div>
+            <div class="matName">FROSTED GLASS</div>
+          </div>
+        </div>
+
+        <button class="uploadBtn" id="uploadBtn" type="button">UPLOAD CUSTOM MAP</button>
+      </section>
+    </aside>
+
+    <!-- BOTTOM BAR -->
+    <footer class="bottomBar" aria-label="Bottom actions">
+      <a class="bbBtn" href="projects.html">START NEW PROJECT</a>
+      <a class="bbBtn" href="studio.html">GENERATE ANOTHER VARIATION</a>
+
+      <div class="bbSep" aria-hidden="true"></div>
+
+      <button class="bbBtn" id="shareBtn" type="button">SHARE</button>
+      <button class="bbBtn" id="vrBtn" type="button">VR PREVIEW</button>
+
+      <div class="bbRight">
+        <button class="bbBtn yellow" id="exportBtn" type="button">EXPORT RENDER</button>
+        <button class="bbBtn" id="moreBtn" type="button">▼</button>
+      </div>
+    </footer>
+  </div>
+<model-viewer
+  src="assets/models/model.glb"
+  style="width:100%;height:100%;display:block;"
+  camera-controls
+  shadow-intensity="1"
+  exposure="1.05"
+  alt="3D Model">
+</model-viewer>
+  <script src="assets/ui-actions.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const toast = (m) => window.appToast ? window.appToast(m) : console.log(m);
+
+      // Reduce motion preference
+      const rm = localStorage.getItem('reduceMotion') === 'true';
+      document.body.classList.toggle('reduce-motion', rm);
+
+      // Blueprint image fallback
+      const bpImg = document.getElementById('bpImg');
+      const bpErr = document.getElementById('bpErr');
+      bpImg.addEventListener('error', () => {
+        bpImg.style.display = 'none';
+        bpErr.style.display = 'block';
+      });
+
+      // Tabs (3D is default, overlays only for BP/AN)
+      const tabs = document.querySelectorAll('.tab');
+      const bpOverlay = document.getElementById('bpOverlay');
+      const anOverlay = document.getElementById('anOverlay');
+
+      function setTab(key){
+        tabs.forEach(t => t.classList.toggle('is-active', t.dataset.tab === key));
+        bpOverlay.classList.toggle('is-on', key === 'bp');
+        anOverlay.classList.toggle('is-on', key === 'an');
+        toast('Tab: ' + (key === '3d' ? '3D View' : key === 'bp' ? 'Blueprint' : 'Analysis'));
+      }
+      tabs.forEach(t => t.addEventListener('click', () => setTab(t.dataset.tab)));
+
+      // Scene effects
+      const sceneStage = document.getElementById('sceneStage');
+      const wireToggle = document.getElementById('wireToggle');
+      const aoToggle = document.getElementById('aoToggle');
+      const shadowRange = document.getElementById('shadowRange');
+
+      const savedWire = localStorage.getItem('viewer_wire') === 'true';
+      const savedAO = localStorage.getItem('viewer_ao');
+      const aoOn = (savedAO === null) ? true : (savedAO === 'true');
+      const savedSoft = parseInt(localStorage.getItem('viewer_shadow_soft') || '8', 10);
+
+      function setToggle(el, on){
+        el.classList.toggle('is-on', !!on);
+        el.setAttribute('aria-checked', String(!!on));
+      }
+      function apply(){
+        sceneStage.classList.toggle('is-wireframe', wireToggle.classList.contains('is-on'));
+        sceneStage.classList.toggle('is-ao', aoToggle.classList.contains('is-on'));
+        const blur = parseInt(shadowRange.value, 10);
+        sceneStage.style.boxShadow = `0 22px 60px rgba(0,0,0,.45), 0 0 ${blur}px rgba(0,0,0,.35)`;
+      }
+
+      setToggle(wireToggle, savedWire);
+      setToggle(aoToggle, aoOn);
+      shadowRange.value = String(savedSoft);
+      apply();
+
+      wireToggle.addEventListener('click', () => {
+        const on = !wireToggle.classList.contains('is-on');
+        setToggle(wireToggle, on);
+        localStorage.setItem('viewer_wire', String(on));
+        apply();
+        toast('Wireframe: ' + (on ? 'ON' : 'OFF'));
+      });
+
+      aoToggle.addEventListener('click', () => {
+        const on = !aoToggle.classList.contains('is-on');
+        setToggle(aoToggle, on);
+        localStorage.setItem('viewer_ao', String(on));
+        apply();
+        toast('Ambient Occlusion: ' + (on ? 'ON' : 'OFF'));
+      });
+
+      shadowRange.addEventListener('input', () => {
+        localStorage.setItem('viewer_shadow_soft', shadowRange.value);
+        apply();
+        toast('Shadow Softness: ' + shadowRange.value);
+      });
+
+      // Materials selection
+      const matGrid = document.getElementById('matGrid');
+      matGrid.addEventListener('click', (e) => {
+        const mat = e.target.closest('.mat');
+        if (!mat) return;
+        matGrid.querySelectorAll('.mat').forEach(m => m.classList.remove('is-active'));
+        mat.classList.add('is-active');
+        const name = mat.dataset.mat || 'Material';
+        localStorage.setItem('viewer_material', name);
+        toast('Material: ' + name);
+      });
+
+      // Actions
+      document.getElementById('uploadBtn').addEventListener('click', () => toast('Upload Custom Map (demo)'));
+      document.getElementById('shareBtn').addEventListener('click', async () => {
+        const url = location.href;
+        try{
+          if (navigator.share) { await navigator.share({ title: document.title, url }); toast('Shared successfully'); }
+          else { await navigator.clipboard.writeText(url); toast('Link copied'); }
+        } catch { toast('Share cancelled'); }
+      });
+      document.getElementById('vrBtn').addEventListener('click', () => toast('VR Preview (demo)'));
+      document.getElementById('exportBtn').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = 'assets/viewer/scene.jpg';
+        a.download = 'render.jpg';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        toast('Exported render');
+      });
+      document.getElementById('moreBtn').addEventListener('click', () => toast('More actions (demo)'));
+
+      // Rail tools
+      document.querySelectorAll('.railBtn[data-tool]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.railBtn[data-tool]').forEach(b => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          toast('Tool: ' + btn.dataset.tool);
+        });
+      });
+
+      // FPS realism
+      const fpsVal = document.getElementById('fpsVal');
+      setInterval(() => fpsVal.textContent = (118 + Math.random()*6).toFixed(1), 900);
+
+      document.getElementById('gearBtn').addEventListener('click', () => toast('Settings (demo)'));
+    });
+  </script>
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const toast = (m) => window.appToast ? window.appToast(m) : console.log(m);
+
+  const mv = document.getElementById('mv');
+  const sel = document.getElementById('modelSelect');
+  const prev = document.getElementById('prevModel');
+  const next = document.getElementById('nextModel');
+
+  if (!mv || !sel) return;
+
+  const options = Array.from(sel.options);
+
+  // restore last selected model
+  const saved = localStorage.getItem('viewer_active_glb');
+  if (saved) {
+    const found = options.find(o => o.value === saved);
+    if (found) {
+      sel.value = saved;
+      mv.src = saved;
+    }
+  }
+
+  function setModelByIndex(i){
+    const idx = (i + options.length) % options.length;
+    sel.selectedIndex = idx;
+    const src = options[idx].value;
+
+    mv.src = src;
+    localStorage.setItem('viewer_active_glb', src);
+    toast('Loaded: ' + options[idx].text);
+  }
+
+  sel.addEventListener('change', () => setModelByIndex(sel.selectedIndex));
+
+  prev.addEventListener('click', () => setModelByIndex(sel.selectedIndex - 1));
+  next.addEventListener('click', () => setModelByIndex(sel.selectedIndex + 1));
+
+  // show loading status
+  mv.addEventListener('load', () => toast('Model ready'));
+  mv.addEventListener('error', () => toast('Model failed to load (check file path)'));
+});
+</script>
+<div id="pagerSlot"></div>
+<script src="/project/assets/js/pager.js" defer></script>
+<script src="assets/app-preferences.js" defer></script>
+<script src="/project/assets/support-global.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+.uTopbar{
+  height:56px;
+  background: linear-gradient(#213447,#1f3041);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:0 14px;
+}
+.uBrand{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:200px;
+}
+.uMark{
+  width:30px;height:30px;border-radius:10px;
+  background:#f0cf1a;
+  display:grid;place-items:center;
+  color:#1b1b1b;
+  font-weight:900;
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+}
+.uName{ font-weight:900; font-size:14px; color:rgba(233,238,246,.92); }
+
+.uNav{
+  flex:1;
+  display:flex;
+  justify-content:flex-end;
+  gap:22px;
+  font-size:13px;
+  font-weight:800;
+  color:rgba(233,238,246,.72);
+}
+.uNav a{
+  position:relative;
+  padding:8px 4px;
+}
+.uNav a:hover{ color:rgba(233,238,246,.95); }
+
+.uNav a.is-active{
+  color: rgba(240,207,26,.95);
+}
+.uNav a.is-active::after{
+  content:"";
+  position:absolute;
+  left:4px;
+  right:4px;
+  bottom:2px;
+  height:3px;
+  border-radius:999px;
+  background:#f0cf1a;
+}
+
+.uRight{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.uIcon{
+  width:40px;height:40px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.06);
+  display:grid;
+  place-items:center;
+  transition:.12s ease;
+}
+.uIcon:hover{ background: rgba(255,255,255,.10); transform:translateY(-1px); }
+.uIcon svg{ width:18px;height:18px; opacity:.85; }
+
+.uAvatar{
+  width:34px;height:34px;border-radius:999px;
+  background: linear-gradient(#ffe3b0,#d18a2d);
+  border:2px solid rgba(255,255,255,.14);
+}
+
+@media (max-width: 720px){
+  .uNav{ display:none; }
+  .uBrand{ min-width:auto; }
+}

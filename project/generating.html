@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Morphopolis • Generating</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/project/assets/support-global.css">
+  <link rel="stylesheet" href="assets/ui-actions.css">
+  <link rel="stylesheet" href="/project/assets/css/pager.css">
+
+  <style>
+    :root{ --ink:#e9eef6; --muted:rgba(233,238,246,.7); --line:rgba(255,255,255,.10); --yellow:#f0cf1a; --yellow2:#d8b90f; }
+    *{ box-sizing:border-box; }
+    body{ margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial; background:linear-gradient(#2c2e34,#2a2c32); color:var(--ink); min-height:100vh; }
+    .topbar{ height:56px; background:linear-gradient(#213447,#1f3041); border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:0 14px; gap:12px; }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:900; }
+    .logo{ width:28px;height:28px;border-radius:8px;background:var(--yellow);display:grid;place-items:center;color:#1b1b1b;font-weight:900; box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
+    .btn{ display:inline-flex; align-items:center; justify-content:center; height:34px; padding:0 12px; border-radius:10px; border:1px solid rgba(255,255,255,.10); background:rgba(255,255,255,.06); color:var(--ink); text-decoration:none; font-weight:900; font-size:12px; transition:.12s ease; white-space:nowrap; cursor:pointer; }
+    .btn:hover{ background:rgba(255,255,255,.09); transform:translateY(-1px); }
+    .btn-yellow{ background:var(--yellow); color:#1b1b1b; border:1px solid rgba(0,0,0,.10); box-shadow: inset 0 -2px 0 rgba(0,0,0,.18); }
+    .btn-yellow:hover{ background:var(--yellow2); }
+
+    main{ max-width:920px; margin:0 auto; padding:18px 14px 28px; }
+    h1{ margin:0; font-size:18px; font-weight:900; }
+    .sub{ margin:6px 0 0; color:var(--muted); font-size:12px; }
+
+    .card{ margin-top:14px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10); border-radius:14px; padding:14px; }
+    .bar{ height:10px; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden; margin-top:12px; }
+    .bar > span{ display:block; height:100%; width:0%; background:rgba(240,207,26,.92); transition: width .12s linear; }
+    .row{ margin-top:10px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:rgba(233,238,246,.85); font-size:12px; }
+    .done{ display:none; margin-top:12px; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.10); background:rgba(16,22,28,.22); }
+    .actions{ margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; }
+  </style>
+</head>
+
+<body class="page-generating">
+  <header class="topbar">
+    <div class="brand"><div class="logo">A</div> Morphopolis</div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <button class="btn" id="cancelGenBtn" type="button">Cancel</button>
+      <a class="btn btn-yellow" href="index.html">Back to Review</a>
+    </div>
+  </header>
+
+  <main>
+    <h1>Generating…</h1>
+    <div class="sub">AI is creating a new variation. This is a simulated progress response.</div>
+
+    <section class="card">
+      <div class="row">
+        <div id="genStep">Starting…</div>
+        <div><b id="genPct">0%</b></div>
+      </div>
+
+      <div class="bar" aria-label="Generation progress">
+        <span id="genBarFill"></span>
+      </div>
+
+      <div class="done" id="genDoneBox">
+        <div style="font-weight:900; margin-bottom:8px;">Generation Complete</div>
+        <div style="color:rgba(233,238,246,.75); font-size:12px; line-height:1.4;">
+          You can now open an existing variation page or return to the main review.
+        </div>
+
+        <div class="actions">
+          <a class="btn btn-yellow" href="index.html">Return to Review</a>
+          <a class="btn" href="variation-a.html">Open Variation A</a>
+          <a class="btn" href="variation-b.html">Open Variation B</a>
+          <a class="btn" href="variation-c.html">Open Variation C</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="assets/ui-actions.js" defer></script>
+  <script src="assets/variation-pages.js" defer></script>
+  <script src="assets/app-preferences.js" defer></script>
+  <script src="/project/assets/support-global.js" defer></script>
+  <div id="pagerSlot"></div>
+<script src="/project/assets/js/pager.js" defer></script>
+</body>
+</html>
