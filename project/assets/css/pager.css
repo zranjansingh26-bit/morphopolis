@@ -1,65 +1,96 @@
-.pager{
+/* ===== Edge pager (hover-to-reveal) ===== */
+.pagerEdge{
   position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
+  inset: 0;
   z-index: 12000;
+  pointer-events: none; /* zones enable pointer events */
+}
 
+/* Big invisible zones along edges */
+.pagerEdge__zone{
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 64px;                 /* hover area width */
+  pointer-events: auto;
   display:flex;
-  gap:12px;
   align-items:center;
+}
 
-  padding:10px;
-  border-radius:16px;
-  border:1px solid rgba(255,255,255,.10);
-  background: rgba(16,22,28,.70);
+.pagerEdge__zone--left{ left: 0; justify-content:flex-start; }
+.pagerEdge__zone--right{ right: 0; justify-content:flex-end; }
+
+/* The actual buttons */
+.pagerEdge__btn{
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.12);
+  background: rgba(16,22,28,.75);
   backdrop-filter: blur(6px);
-
-  box-shadow: 0 18px 40px rgba(0,0,0,.35);
-  max-width: min(640px, calc(100vw - 24px));
-}
-
-.pager__btn{
-  height:40px;
-  padding:0 14px;
-  border-radius:12px;
-  border:1px solid rgba(255,255,255,.10);
-  background: rgba(255,255,255,.06);
   color: rgba(233,238,246,.92);
-  font-weight:900;
-  font-size:12px;
-  text-decoration:none;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  white-space:nowrap;
-  transition:.12s ease;
+  font-weight: 900;
+  font-size: 12px;
+  text-decoration: none;
+  box-shadow: 0 18px 40px rgba(0,0,0,.35);
+  white-space: nowrap;
+
+  opacity: 0;
+  transition: opacity .15s ease, transform .15s ease, background .15s ease;
 }
 
-.pager__btn:hover{
+/* Start hidden off-screen */
+.pagerEdge__btn--left{ transform: translateX(-110%); margin-left: 10px; }
+.pagerEdge__btn--right{ transform: translateX(110%); margin-right: 10px; }
+
+.pagerEdge__btn--yellow{
+  background: #f0cf1a;
+  color: #1b1b1b;
+  border: 1px solid rgba(0,0,0,.12);
+  box-shadow: 0 18px 40px rgba(0,0,0,.35), inset 0 -2px 0 rgba(0,0,0,.18);
+}
+
+/* Reveal on hover near edges OR keyboard focus */
+.pagerEdge__zone:hover .pagerEdge__btn,
+.pagerEdge__zone:focus-within .pagerEdge__btn{
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* Hover feedback */
+.pagerEdge__btn:hover{
   background: rgba(255,255,255,.10);
-  transform: translateY(-1px);
+  transform: translateX(0) translateY(-1px);
+}
+.pagerEdge__btn--yellow:hover{
+  background: #d8b90f;
 }
 
-.pager__btn--yellow{
-  background:#f0cf1a;
-  color:#1b1b1b;
-  border:1px solid rgba(0,0,0,.10);
-  box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
-}
-.pager__btn--yellow:hover{ background:#d8b90f; }
-
-.pager__btn.is-disabled{
-  pointer-events:none;
-  opacity:.45;
+/* Disabled state (your JS adds .is-disabled) */
+.pagerEdge__btn.is-disabled{
+  pointer-events: none;
+  opacity: .35 !important;
 }
 
-@media (max-width: 520px){
-  .pager{
-    left:12px;
-    right:12px;
-    transform:none;
+/* ===== Mobile: edge hover doesn’t work well, so show a bottom bar ===== */
+@media (max-width: 720px){
+  .pagerEdge{
+    inset: auto 0 12px 0;
+    height: auto;
+    pointer-events: auto;
+    display:flex;
     justify-content:space-between;
+    padding: 0 12px;
   }
-  .pager__btn{ flex:1; }
+
+  .pagerEdge__zone{
+    position: static;
+    width: auto;
+    top:auto; bottom:auto;
+  }
+
+  .pagerEdge__btn{
+    opacity: 1;
+    transform: none;
+  }
 }

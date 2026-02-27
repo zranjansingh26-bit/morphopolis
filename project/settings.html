@@ -1,63 +1,104 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <base href="/project/">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Morphopolis • Settings</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/project/assets/support-global.css">
-<link rel="stylesheet" href="/project/assets/css/pager.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="assets/ui-actions.css">
+  <!-- If you use the universal Support button everywhere -->
+  <link rel="stylesheet" href="assets/support-global.css">
+
   <style>
     :root{
+      --bg1:#2c2e34;
+      --bg2:#25272d;
+
       --ink:#e9eef6;
-      --muted:rgba(233,238,246,.70);
+      --muted:rgba(233,238,246,.68);
+      --muter:rgba(233,238,246,.50);
+
       --line:rgba(255,255,255,.10);
+      --line2:rgba(255,255,255,.07);
+
       --yellow:#f0cf1a;
       --yellow2:#d8b90f;
-      --shadow: 0 18px 40px rgba(0,0,0,.32);
+
+      --good:#22c55e;
+      --danger:#ef4444;
+
+      --shadow: 0 18px 44px rgba(0,0,0,.32);
+      --r:16px;
     }
+
     *{ box-sizing:border-box; }
     body{
       margin:0;
       font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
-      background: linear-gradient(#2c2e34, #2a2c32);
       color:var(--ink);
+      background: radial-gradient(1200px 620px at 55% 18%, rgba(255,255,255,.06), rgba(0,0,0,0)),
+                  linear-gradient(var(--bg1), var(--bg2));
       min-height:100vh;
     }
+    a{ color:inherit; text-decoration:none; }
+    button, select, input { font:inherit; color:inherit; }
+
+    /* Topbar */
     .topbar{
       height:56px;
       background: linear-gradient(#213447, #1f3041);
-      border-bottom:1px solid var(--line);
+      border-bottom:1px solid var(--line2);
       display:flex;
       align-items:center;
       justify-content:space-between;
       padding:0 14px;
       gap:12px;
     }
-    .brand{ display:flex; align-items:center; gap:10px; font-weight:900; }
-    .logo{
-      width:28px;height:28px;border-radius:8px;
-      background:var(--yellow);
-      display:grid;place-items:center;
-      color:#1b1b1b;font-weight:900;
-      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+    .brandLink{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:220px;
     }
-    .actions{ display:flex; gap:10px; align-items:center; }
-    a{ color:inherit; text-decoration:none; }
+    .logo{
+      width:30px;height:30px;border-radius:10px;
+      background:var(--yellow);
+      color:#1b1b1b;
+      display:grid;place-items:center;
+      font-weight:900;
+      box-shadow: inset 0 -2px 0 rgba(0,0,0,.18);
+      flex:0 0 auto;
+    }
+    .brandText{ font-weight:900; letter-spacing:.01em; }
+    .actions{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+    }
 
     .btn{
-      display:inline-flex;align-items:center;justify-content:center;
-      height:34px;padding:0 12px;border-radius:10px;
+      height:34px;
+      padding:0 12px;
+      border-radius:12px;
       border:1px solid rgba(255,255,255,.10);
       background:rgba(255,255,255,.06);
-      font-weight:900;font-size:12px;
+      color:rgba(233,238,246,.92);
+      font-weight:900;
+      font-size:12px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      cursor:pointer;
       transition:.12s ease;
       white-space:nowrap;
     }
-    .btn:hover{ background:rgba(255,255,255,.09); transform:translateY(-1px); }
+    .btn:hover{ background:rgba(255,255,255,.10); transform:translateY(-1px); }
     .btn-yellow{
       background:var(--yellow);
       color:#1b1b1b;
@@ -66,17 +107,75 @@
     }
     .btn-yellow:hover{ background:var(--yellow2); }
 
-    main{ max-width:980px; margin:0 auto; padding:18px 14px 30px; }
-    h1{ margin:0; font-size:18px; font-weight:900; }
-    .sub{ margin:6px 0 0; color:var(--muted); font-size:12px; }
+    main{
+      max-width:1200px;
+      margin:0 auto;
+      padding:18px 14px 32px;
+    }
+
+    .hero{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    h1{
+      margin:0;
+      font-size:28px;
+      font-weight:900;
+      letter-spacing:-.02em;
+    }
+    .sub{
+      margin-top:6px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.45;
+      max-width:720px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:14px;
+      align-items:start;
+    }
 
     .card{
-      margin-top:14px;
-      background: rgba(255,255,255,.06);
+      border-radius: var(--r);
       border:1px solid rgba(255,255,255,.10);
-      border-radius:14px;
+      background: rgba(255,255,255,.06);
       box-shadow: var(--shadow);
       padding:14px;
+      min-width:0;
+    }
+
+    .cardTitle{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:10px;
+    }
+    .cardTitle .t{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.10em;
+      text-transform:uppercase;
+      color: rgba(240,207,26,.85);
+    }
+    .pill{
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      color: rgba(233,238,246,.75);
+      font-size:10px;
+      font-weight:900;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      white-space:nowrap;
     }
 
     .row{
@@ -84,102 +183,379 @@
       align-items:center;
       justify-content:space-between;
       gap:12px;
-      padding:10px 6px;
-      border-radius:12px;
+      padding:12px 12px;
+      border-radius:14px;
       border:1px solid rgba(255,255,255,.08);
-      background: rgba(16,22,28,.28);
+      background: rgba(16,22,28,.18);
       margin-top:10px;
       flex-wrap:wrap;
     }
     .row .left{ min-width:240px; }
-    .row .t{ font-weight:900; font-size:12px; }
-    .row .m{ margin-top:4px; font-size:11px; color:var(--muted); }
+    .row .name{ font-weight:900; font-size:12px; }
+    .row .desc{ margin-top:4px; font-size:11px; color:rgba(233,238,246,.60); line-height:1.35; }
 
-    .toggle{
-      display:flex; align-items:center; gap:10px;
-      font-weight:900; font-size:12px;
+    /* Switch */
+    .switch{
+      width:46px;height:24px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.10);
+      position:relative;
+      cursor:pointer;
+      flex:0 0 auto;
+      outline:none;
     }
-    .toggle input{ width:18px; height:18px; accent-color: var(--yellow); cursor:pointer; }
+    .switch::after{
+      content:"";
+      position:absolute;
+      top:3px; left:3px;
+      width:18px;height:18px;border-radius:999px;
+      background: rgba(233,238,246,.75);
+      transition:.12s ease;
+    }
+    .switch.is-on{
+      background: rgba(240,207,26,.30);
+      border-color: rgba(240,207,26,.28);
+    }
+    .switch.is-on::after{
+      left:25px;
+      background: rgba(240,207,26,.95);
+    }
 
-    .note{
-      margin-top:12px;
-      font-size:11px;
+    select{
+      height:38px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      padding:0 10px;
+      font-weight:900;
+      font-size:12px;
+      outline:none;
+      min-width: 220px;
+    }
+
+    .danger{
+      border-color: rgba(239,68,68,.22);
+      background: rgba(239,68,68,.06);
+    }
+    .danger .dangerTitle{
+      font-weight:900;
+      color: rgba(255,160,160,.95);
+      margin:0 0 8px;
+    }
+    .danger .dangerText{
+      margin:0 0 12px;
+      font-size:12px;
       color: rgba(233,238,246,.65);
+      line-height:1.45;
+    }
+    .btn-danger{
+      background: rgba(239,68,68,.14);
+      border-color: rgba(239,68,68,.25);
+      color: rgba(255,190,190,.95);
+      box-shadow:none;
+    }
+    .btn-danger:hover{ background: rgba(239,68,68,.20); }
+
+    .footerNote{
+      margin-top:18px;
+      color: rgba(233,238,246,.45);
+      font-size:11px;
+      line-height:1.45;
+      max-width: 980px;
+    }
+
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+      select{ width:100%; min-width:0; }
+      .row .left{ min-width:0; }
     }
 
     body.reduce-motion *{ transition:none !important; animation:none !important; }
   </style>
 </head>
+
 <body>
   <header class="topbar">
-    <div class="brand"><div class="logo">A</div> Morphopolis</div>
+    <!-- As requested earlier: logo click can go to Account Settings -->
+    <a class="brandLink" href="/project/account-settings.html" aria-label="Open Account Settings">
+      <div class="logo">A</div>
+      <div class="brandText">Morphopolis</div>
+    </a>
+
     <div class="actions">
-      <a class="btn" href="home.html">Home</a>
-      <a class="btn" href="profile.html">Profile</a>
-      <a class="btn btn-yellow" href="index.html">Back to Review</a>
+      <a class="btn" href="/project/home.html">Home</a>
+      <a class="btn" href="/project/index.html">Review</a>
+      <a class="btn btn-yellow" href="/project/account-settings.html">Account</a>
     </div>
   </header>
 
   <main>
-    <h1>Settings</h1>
-    <div class="sub">Preferences saved locally for this browser.</div>
-
-    <section class="card">
-      <div class="row">
-        <div class="left">
-          <div class="t">Reduce Motion</div>
-          <div class="m">Disables UI animations and transitions.</div>
+    <section class="hero">
+      <div>
+        <h1>Settings</h1>
+        <div class="sub">
+          These settings are saved and applied across the app. (Production behavior: persistent preferences.)
         </div>
-        <label class="toggle">
-          <input id="reduceMotion" type="checkbox" />
-          <span id="reduceMotionLabel">OFF</span>
-        </label>
       </div>
-
-      <div class="row">
-        <div class="left">
-          <div class="t">Reset Local Preferences</div>
-          <div class="m">Clears Reduce Motion + approval state for demo/testing.</div>
-        </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button class="btn" id="resetBtn" type="button">Reset</button>
+        <button class="btn btn-yellow" id="saveBtn" type="button">Save</button>
+      </div>
+    </section>
+
+    <section class="grid">
+      <!-- UI / Preferences -->
+      <div class="card">
+        <div class="cardTitle">
+          <div class="t">UI PREFERENCES</div>
+          <div class="pill" id="uiStatus">LOCAL</div>
+        </div>
+
+        <div class="row">
+          <div class="left">
+            <div class="name">Reduce Motion</div>
+            <div class="desc">Disables animations/transitions across all pages.</div>
+          </div>
+          <div class="switch" id="rmSw" role="switch" aria-checked="false" tabindex="0"></div>
+        </div>
+
+        <div class="row">
+          <div class="left">
+            <div class="name">Units</div>
+            <div class="desc">Affects how areas and dimensions are displayed.</div>
+          </div>
+          <select id="unitsSel" aria-label="Units">
+            <option value="metric">SQ-METRIC (m²)</option>
+            <option value="imperial">SQ-IMPERIAL (ft²)</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div class="left">
+            <div class="name">Auto-save</div>
+            <div class="desc">Automatically saves changes during editing workflows.</div>
+          </div>
+          <div class="switch" id="autosaveSw" role="switch" aria-checked="true" tabindex="0"></div>
+        </div>
       </div>
 
-      <div class="note" id="savedNote"></div>
+      <!-- Generation Defaults -->
+      <div class="card">
+        <div class="cardTitle">
+          <div class="t">GENERATION DEFAULTS</div>
+          <div class="pill">ENGINE</div>
+        </div>
+
+        <div class="row">
+          <div class="left">
+            <div class="name">Default Render Quality</div>
+            <div class="desc">Higher quality may take longer to generate.</div>
+          </div>
+          <select id="qualitySel" aria-label="Render quality">
+            <option value="fast">Fast Preview</option>
+            <option value="balanced">Balanced (Recommended)</option>
+            <option value="extreme">Raytrace Extreme (V‑Ray)</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div class="left">
+            <div class="name">BIM Integration</div>
+            <div class="desc">Auto-generate BIM-ready layers when exporting.</div>
+          </div>
+          <div class="switch" id="bimSw" role="switch" aria-checked="false" tabindex="0"></div>
+        </div>
+
+        <div class="row">
+          <div class="left">
+            <div class="name">Strict Constraints</div>
+            <div class="desc">Prioritize compliance over creativity in generation.</div>
+          </div>
+          <div class="switch" id="strictSw" role="switch" aria-checked="true" tabindex="0"></div>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="card">
+        <div class="cardTitle">
+          <div class="t">NOTIFICATIONS</div>
+          <div class="pill">ALERTS</div>
+        </div>
+
+        <div class="row">
+          <div class="left">
+            <div class="name">Job Completion</div>
+            <div class="desc">Notify when 2D/3D generation finishes.</div>
+          </div>
+          <div class="switch" id="jobSw" role="switch" aria-checked="true" tabindex="0"></div>
+        </div>
+
+        <div class="row">
+          <div class="left">
+            <div class="name">Product Updates</div>
+            <div class="desc">Receive release notes and new feature updates.</div>
+          </div>
+          <div class="switch" id="updatesSw" role="switch" aria-checked="false" tabindex="0"></div>
+        </div>
+      </div>
+
+      <!-- Data / Danger zone -->
+      <div class="card danger">
+        <div class="cardTitle">
+          <div class="t">DANGER ZONE</div>
+          <div class="pill">RESET</div>
+        </div>
+
+        <p class="dangerTitle">Clear Local Preferences</p>
+        <p class="dangerText">
+          This will clear saved preferences (including Reduce Motion, unit selection, and generation defaults)
+          stored in this browser.
+        </p>
+        <button class="btn btn-danger" id="clearLocalBtn" type="button">Clear Local Settings</button>
+
+        <div class="footerNote">
+          Note: This page currently stores settings in <b>localStorage</b>. In a production backend,
+          you’d store settings per user account in your database.
+        </div>
+      </div>
     </section>
   </main>
 
-  <script>
-    (function(){
-      const reduceMotion = document.getElementById('reduceMotion');
-      const reduceMotionLabel = document.getElementById('reduceMotionLabel');
-      const note = document.getElementById('savedNote');
-      const resetBtn = document.getElementById('resetBtn');
+  <script src="assets/ui-actions.js" defer></script>
+  <script src="assets/support-global.js" defer></script>
 
-      function applyReduceMotion(on){
-        document.body.classList.toggle('reduce-motion', on);
-        localStorage.setItem('reduceMotion', String(on));
-        reduceMotion.checked = on;
-        reduceMotionLabel.textContent = on ? 'ON' : 'OFF';
-        note.textContent = 'Saved: Reduce Motion = ' + (on ? 'ON' : 'OFF');
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const toast = (m) => window.appToast ? window.appToast(m) : console.log(m);
+
+      // Keys
+      const KEY = "morphopolis_settings_v1";
+
+      const defaults = {
+        reduceMotion: false,
+        units: "metric",
+        autosave: true,
+        quality: "balanced",
+        bim: false,
+        strict: true,
+        jobNotify: true,
+        updatesNotify: false
+      };
+
+      function read() {
+        try { return { ...defaults, ...(JSON.parse(localStorage.getItem(KEY) || "{}")) }; }
+        catch { return { ...defaults }; }
       }
 
-      const saved = localStorage.getItem('reduceMotion') === 'true';
-      applyReduceMotion(saved);
+      function write(v) {
+        localStorage.setItem(KEY, JSON.stringify(v));
+      }
 
-      reduceMotion.addEventListener('change', () => applyReduceMotion(reduceMotion.checked));
+      // UI elements
+      const rmSw = document.getElementById("rmSw");
+      const unitsSel = document.getElementById("unitsSel");
+      const autosaveSw = document.getElementById("autosaveSw");
 
-      resetBtn.addEventListener('click', () => {
-        localStorage.removeItem('reduceMotion');
-        localStorage.removeItem('planApproved');
-        localStorage.removeItem('approvedAt');
-        applyReduceMotion(false);
-        note.textContent = 'Local preferences cleared.';
+      const qualitySel = document.getElementById("qualitySel");
+      const bimSw = document.getElementById("bimSw");
+      const strictSw = document.getElementById("strictSw");
+
+      const jobSw = document.getElementById("jobSw");
+      const updatesSw = document.getElementById("updatesSw");
+
+      const saveBtn = document.getElementById("saveBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const clearLocalBtn = document.getElementById("clearLocalBtn");
+
+      function setSwitch(el, on){
+        el.classList.toggle("is-on", !!on);
+        el.setAttribute("aria-checked", String(!!on));
+      }
+      function getSwitch(el){ return el.classList.contains("is-on"); }
+
+      function applyReduceMotion(on){
+        document.body.classList.toggle("reduce-motion", !!on);
+        // universal key used by other pages
+        localStorage.setItem("reduceMotion", String(!!on));
+      }
+
+      function hydrate() {
+        const s = read();
+
+        setSwitch(rmSw, s.reduceMotion);
+        unitsSel.value = s.units;
+        setSwitch(autosaveSw, s.autosave);
+
+        qualitySel.value = s.quality;
+        setSwitch(bimSw, s.bim);
+        setSwitch(strictSw, s.strict);
+
+        setSwitch(jobSw, s.jobNotify);
+        setSwitch(updatesSw, s.updatesNotify);
+
+        applyReduceMotion(s.reduceMotion);
+      }
+
+      function bindSwitch(el){
+        const toggle = () => {
+          setSwitch(el, !getSwitch(el));
+          toast("Updated");
+        };
+        el.addEventListener("click", toggle);
+        el.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+        });
+      }
+
+      [rmSw, autosaveSw, bimSw, strictSw, jobSw, updatesSw].forEach(bindSwitch);
+
+      saveBtn.addEventListener("click", () => {
+        const s = {
+          reduceMotion: getSwitch(rmSw),
+          units: unitsSel.value,
+          autosave: getSwitch(autosaveSw),
+          quality: qualitySel.value,
+          bim: getSwitch(bimSw),
+          strict: getSwitch(strictSw),
+          jobNotify: getSwitch(jobSw),
+          updatesNotify: getSwitch(updatesSw),
+        };
+
+        write(s);
+        applyReduceMotion(s.reduceMotion);
+
+        // store units globally (use later in your UI)
+        localStorage.setItem("units", s.units);
+
+        toast("Settings saved");
       });
-    })();
+
+      resetBtn.addEventListener("click", () => {
+        const ok = confirm("Reset settings to default?");
+        if (!ok) return;
+        write(defaults);
+        localStorage.setItem("units", defaults.units);
+        applyReduceMotion(defaults.reduceMotion);
+        hydrate();
+        toast("Reset complete");
+      });
+
+      clearLocalBtn.addEventListener("click", () => {
+        const ok = confirm("Clear local settings now?");
+        if (!ok) return;
+
+        localStorage.removeItem(KEY);
+        localStorage.removeItem("reduceMotion");
+        localStorage.removeItem("units");
+
+        hydrate();
+        toast("Local settings cleared");
+      });
+
+      // Init
+      hydrate();
+    });
   </script>
-  <script src="assets/app-preferences.js" defer></script>
-  <script src="/project/assets/support-global.js" defer></script>
-  <div id="pagerSlot"></div>
-<script src="/project/assets/js/pager.js" defer></script>
 </body>
 </html>

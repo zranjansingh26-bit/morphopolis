@@ -9,109 +9,429 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/project/assets/support-global.css">
+
   <link rel="stylesheet" href="assets/ui-actions.css">
-<link rel="stylesheet" href="/project/assets/css/pager.css">
+  <link rel="stylesheet" href="assets/support-global.css">
+
   <style>
-    :root{--ink:#e9eef6;--muted:rgba(233,238,246,.68);--line:rgba(255,255,255,.10);--yellow:#f0cf1a;--yellow2:#d8b90f;--shadow:0 18px 40px rgba(0,0,0,.32)}
+    :root{
+      --bg:#111318;
+      --panel:#1b1e24;
+      --border:rgba(255,255,255,.08);
+      --ink:#e9eef6;
+      --muted:rgba(233,238,246,.55);
+      --yellow:#f0cf1a;
+      --yellow2:#d8b90f;
+      --shadow:0 18px 40px rgba(0,0,0,.35);
+    }
     *{box-sizing:border-box}
-    body{margin:0;font-family:Inter,system-ui;background:linear-gradient(#2c2e34,#2a2c32);color:var(--ink);min-height:100vh}
+    body{margin:0;font-family:Inter,system-ui;background:linear-gradient(#16191f,#111318);color:var(--ink);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
     a{color:inherit;text-decoration:none}
-    .topbar{height:56px;background:linear-gradient(#213447,#1f3041);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 14px}
+    button, input, select{font:inherit;color:inherit}
+
+    /* Topbar reused structure */
+    .topbar{
+      height:60px;
+      background:#1b1e24;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      padding:0 20px;
+      gap:20px;
+      flex:0 0 auto;
+    }
     .brand{display:flex;align-items:center;gap:10px;font-weight:900}
-    .logo{width:28px;height:28px;border-radius:8px;background:var(--yellow);display:grid;place-items:center;color:#1b1b1b;font-weight:900}
-    .nav{flex:1;display:flex;justify-content:center;gap:22px;font-size:13px;font-weight:800;color:rgba(233,238,246,.72)}
-    .nav a.active{color:rgba(240,207,26,.95)}
-    .right{display:flex;gap:10px;align-items:center}
-    .btn{display:inline-flex;align-items:center;justify-content:center;height:34px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.10);background:rgba(255,255,255,.06);font-weight:900;font-size:12px;cursor:pointer;transition:.12s ease}
-    .btn:hover{background:rgba(255,255,255,.09);transform:translateY(-1px)}
-    .btn-yellow{background:var(--yellow);color:#1b1b1b;border:1px solid rgba(0,0,0,.10);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+    .logo{width:32px;height:32px;border-radius:8px;background:var(--yellow);display:grid;place-items:center;color:#1b1b1b;font-weight:900}
+    
+    .nav{flex:1;display:flex;gap:30px;font-weight:700;font-size:13px;color:var(--muted)}
+    .nav a:hover{color:#fff}
+    .nav a.active{color:var(--yellow);position:relative}
+    .nav a.active::after{content:'';position:absolute;bottom:-21px;left:0;right:0;height:2px;background:var(--yellow)}
+
+    .actions{display:flex;gap:12px}
+    .btn{height:36px;padding:0 16px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.05);font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.2s}
+    .btn:hover{background:rgba(255,255,255,.1)}
+    .btn-yellow{background:var(--yellow);color:#1b1b1b;border:0}
     .btn-yellow:hover{background:var(--yellow2)}
-    main{max-width:1100px;margin:0 auto;padding:18px 14px 30px}
-    h1{margin:0;font-size:18px;font-weight:900}
-    .sub{margin:6px 0 0;color:var(--muted);font-size:12px}
-    .grid{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-    .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:14px;box-shadow:var(--shadow);padding:14px;transition:.12s ease}
-    .card:hover{transform:translateY(-1px);background:rgba(255,255,255,.08)}
-    .t{font-weight:900}
-    .m{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.35}
-    .row{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
-    @media (max-width: 900px){.grid{grid-template-columns:1fr}}
+
+    /* Layout */
+    .layout{
+      flex:1;
+      display:grid;
+      grid-template-columns: 260px 1fr;
+      min-height:0;
+    }
+
+    /* Sidebar Filters */
+    .sidebar{
+      background:rgba(0,0,0,.2);
+      border-right:1px solid var(--border);
+      padding:24px;
+      display:flex;
+      flex-direction:column;
+      gap:24px;
+    }
+    .sbSection{display:flex;flex-direction:column;gap:12px}
+    .sbTitle{font-size:11px;font-weight:900;letter-spacing:.05em;color:var(--muted);text-transform:uppercase}
+    
+    .filterLink{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:8px 12px;border-radius:8px;
+      font-size:13px;font-weight:600;color:rgba(255,255,255,.7);
+      cursor:pointer;transition:.1s;
+    }
+    .filterLink:hover{background:rgba(255,255,255,.05);color:#fff}
+    .filterLink.active{background:rgba(240,207,26,.15);color:var(--yellow)}
+    .count{font-size:11px;opacity:.5}
+
+    .uploadArea{
+      margin-top:auto;
+      border:1px dashed var(--border);
+      border-radius:12px;
+      padding:20px;
+      text-align:center;
+      transition:.2s;
+      cursor:pointer;
+    }
+    .uploadArea:hover{border-color:var(--yellow);background:rgba(240,207,26,.05)}
+    .uploadIcon{font-size:24px;margin-bottom:8px;opacity:.5}
+    .uploadText{font-size:12px;color:var(--muted)}
+
+    /* Main Content */
+    .main{
+      display:flex;
+      flex-direction:column;
+      padding:24px 32px;
+      overflow:hidden;
+    }
+
+    .toolbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+    }
+    .search{
+      position:relative;
+      width:320px;
+    }
+    .search input{
+      width:100%;height:40px;border-radius:10px;border:1px solid var(--border);
+      background:#16181d;padding:0 12px 0 36px;outline:none;font-size:13px;color:#fff;
+    }
+    .search svg{position:absolute;left:10px;top:11px;width:16px;opacity:.5}
+
+    .viewToggle{
+      display:flex;gap:2px;background:#16181d;padding:2px;border-radius:8px;border:1px solid var(--border);
+    }
+    .vtBtn{
+      width:32px;height:32px;display:grid;place-items:center;border-radius:6px;cursor:pointer;opacity:.5;
+    }
+    .vtBtn.active{background:rgba(255,255,255,.1);opacity:1}
+
+    /* Grid View */
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap:20px;
+      overflow-y:auto;
+      padding-bottom:40px;
+    }
+    .card{
+      background:#1b1e24;
+      border:1px solid var(--border);
+      border-radius:12px;
+      overflow:hidden;
+      transition:.2s;
+      position:relative;
+      group:card;
+    }
+    .card:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(0,0,0,.3);border-color:rgba(255,255,255,.2)}
+    
+    .cardThumb{
+      height:140px;
+      background:#111;
+      display:grid;place-items:center;
+      position:relative;
+    }
+    .cardThumb img{width:100%;height:100%;object-fit:cover;opacity:.8}
+    .fileType{
+      position:absolute;top:10px;left:10px;
+      font-size:10px;font-weight:800;padding:4px 8px;border-radius:4px;
+      background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+      text-transform:uppercase;letter-spacing:.05em;
+    }
+    
+    .cardBody{padding:14px}
+    .cardName{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .cardMeta{margin-top:4px;font-size:11px;color:var(--muted)}
+    
+    .cardActions{
+      margin-top:12px;
+      display:flex;gap:8px;
+      opacity:0;transition:.2s;
+    }
+    .card:hover .cardActions{opacity:1}
+    
+    .cBtn{
+      flex:1;height:28px;border-radius:6px;border:1px solid var(--border);
+      background:rgba(255,255,255,.05);font-size:11px;font-weight:700;
+      cursor:pointer;display:grid;place-items:center;
+    }
+    .cBtn:hover{background:var(--yellow);color:#111;border-color:transparent}
+
+    /* Empty State */
+    .empty{
+      display:none;
+      flex-direction:column;align-items:center;justify-content:center;
+      height:100%;color:var(--muted);gap:12px;
+    }
+    .empty svg{width:48px;height:48px;opacity:.2}
+
+    @media (max-width: 900px){
+      .layout{grid-template-columns:1fr}
+      .sidebar{display:none}
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand"><div class="logo">A</div> Morphopolis</div>
 
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>Morphopolis</div>
+    </div>
     <nav class="nav">
       <a href="projects.html">Projects</a>
       <a href="studio.html">Studio</a>
-      <a class="active" href="library.html">Library</a>
+      <a href="library.html" class="active">Library</a>
     </nav>
-
-    <div class="right">
-      <a class="btn btn-yellow" href="account.html">ACCOUNT</a>
+    <div class="actions">
       <a class="btn" href="index.html">Floor Plan Review</a>
+      <a class="btn btn-yellow" href="account.html">Account</a>
     </div>
   </header>
 
-  <main>
-    <h1>Library</h1>
-    <p class="sub">Assets and exports (demo). Buttons show real responses.</p>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sbSection">
+        <div class="sbTitle">Categories</div>
+        <div class="filterLink active" data-filter="all">All Assets <span class="count">8</span></div>
+        <div class="filterLink" data-filter="image">Floorplans <span class="count">3</span></div>
+        <div class="filterLink" data-filter="3d">3D Models <span class="count">4</span></div>
+        <div class="filterLink" data-filter="doc">Documents <span class="count">1</span></div>
+      </div>
 
-    <section class="grid">
-      <article class="card">
-        <div class="t">Floorplan (PNG)</div>
-        <div class="m">Download the current plan image from your project assets.</div>
-        <div class="row">
-          <a class="btn btn-yellow" href="assets/floorplan.png" download>Download</a>
-          <button class="btn" type="button" data-copy="assets/floorplan.png">Copy Link</button>
+      <div class="sbSection">
+        <div class="sbTitle">Storage</div>
+        <div style="background:rgba(255,255,255,.05);height:6px;border-radius:99px;overflow:hidden">
+          <div style="width:45%;height:100%;background:var(--yellow)"></div>
         </div>
-      </article>
+        <div style="font-size:11px;color:var(--muted);display:flex;justify-content:space-between">
+          <span>450 MB used</span>
+          <span>1 GB limit</span>
+        </div>
+      </div>
 
-      <article class="card">
-        <div class="t">Variation Thumbnails</div>
-        <div class="m">Preview images for Variation A/B/C.</div>
-        <div class="row">
-          <a class="btn" href="assets/variations/variation-a.png" download>Var A</a>
-          <a class="btn" href="assets/variations/variation-b.png" download>Var B</a>
-          <a class="btn" href="assets/variations/variation-c.png" download>Var C</a>
-        </div>
-      </article>
+      <div class="uploadArea" id="dropZone">
+        <div class="uploadIcon">☁️</div>
+        <div class="uploadText"><b>Click to Upload</b><br>or drag & drop files here</div>
+        <input type="file" id="fileInput" multiple hidden>
+      </div>
+    </aside>
 
-      <article class="card">
-        <div class="t">3D Preview</div>
-        <div class="m">Generator preview image used on Generate 3D screen.</div>
-        <div class="row">
-          <a class="btn btn-yellow" href="assets/generate3d/model.png" download>Download</a>
-          <a class="btn" href="generate-3d-model.html">Open Generator</a>
+    <main class="main">
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" id="search" placeholder="Search assets...">
         </div>
-      </article>
-    </section>
-  </main>
+        <div class="viewToggle">
+          <div class="vtBtn active" title="Grid View"><svg viewBox="0 0 24 24" width="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+          <div class="vtBtn" title="List View"><svg viewBox="0 0 24 24" width="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+        </div>
+      </div>
+
+      <div class="grid" id="assetGrid">
+        <!-- JS will populate this -->
+      </div>
+
+      <div class="empty" id="emptyState">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>No assets found. Upload something!</span>
+      </div>
+    </main>
+  </div>
 
   <script src="assets/ui-actions.js" defer></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const toast = (m) => window.appToast ? window.appToast(m) : console.log(m);
+  <script src="assets/support-global.js" defer></script>
 
-      document.querySelectorAll('[data-copy]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const p = btn.getAttribute('data-copy');
-          const url = location.origin + '/project/' + p;
-          try{
-            await navigator.clipboard.writeText(url);
-            toast('Link copied: ' + p);
-          } catch {
-            prompt('Copy link:', url);
+  <<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Helper: Ensure toast works even if ui-actions.js is slow to load
+    const toast = (m) => (window.appToast ? window.appToast(m) : console.log(m));
+
+    // --- Data Mock ---
+    // Ensure 'src' paths are correct relative to your project root
+    const assets = [
+      { id:1, name:'Floorplan_Final.png', type:'image', size:'2.4 MB', date:'2h ago', src:'assets/floorplan.png' },
+      { id:2, name:'House_Model.glb', type:'3d', size:'14 MB', date:'1d ago', src:'assets/models/house.glb', preview:'assets/generate3d/model.png' },
+      { id:3, name:'Variation_A.png', type:'image', size:'1.1 MB', date:'2d ago', src:'assets/variations/variation-a.png' },
+      { id:4, name:'Variation_B.png', type:'image', size:'1.2 MB', date:'2d ago', src:'assets/variations/variation-b.png' },
+      { id:5, name:'Variation_C.png', type:'image', size:'1.1 MB', date:'2d ago', src:'assets/variations/variation-c.png' },
+      { id:6, name:'Project_Specs.pdf', type:'doc', size:'450 KB', date:'1w ago', thumb:'📄' },
+      { id:7, name:'Villa_1.glb', type:'3d', size:'8.5 MB', date:'1w ago', thumb:'📦', src:'assets/models/villa_1.glb' },
+      { id:8, name:'Villa_2.glb', type:'3d', size:'9.2 MB', date:'1w ago', thumb:'📦', src:'assets/models/villa_2.glb' }
+    ];
+
+    const grid = document.getElementById('assetGrid');
+    const empty = document.getElementById('emptyState');
+    const search = document.getElementById('search');
+    let currentFilter = 'all';
+
+    // --- Render ---
+    function render(list) {
+      grid.innerHTML = '';
+      if(list.length === 0) {
+        empty.style.display = 'flex';
+        return;
+      }
+      empty.style.display = 'none';
+
+      list.forEach(item => {
+        // Determine thumbnail
+        let thumbHTML = '';
+        // If it's a 3D model, try to use a preview image if available, else standard src, else generic icon
+        if(item.preview) {
+           thumbHTML = `<img src="${item.preview}" alt="${item.name}">`;
+        } else if(item.type === 'image' && item.src) {
+           thumbHTML = `<img src="${item.src}" alt="${item.name}">`;
+        } else {
+           thumbHTML = `<div style="font-size:32px;opacity:.5">${item.thumb || '📁'}</div>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="cardThumb">
+            ${thumbHTML}
+            <div class="fileType">${item.type}</div>
+          </div>
+          <div class="cardBody">
+            <div class="cardName" title="${item.name}">${item.name}</div>
+            <div class="cardMeta">${item.size} • ${item.date}</div>
+            <div class="cardActions">
+              <button class="cBtn btn-download" data-src="${item.src || ''}" data-name="${item.name}">Download</button>
+              <button class="cBtn btn-preview" data-src="${item.src || ''}" data-name="${item.name}">Preview</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      // Attach listeners after rendering
+      attachCardListeners();
+    }
+
+    function attachCardListeners() {
+      // Download Buttons
+      document.querySelectorAll('.btn-download').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation(); // Prevent card click
+          const src = btn.dataset.src;
+          const name = btn.dataset.name;
+          
+          if(!src) {
+            toast('File source missing (demo item)');
+            return;
           }
+
+          toast(`Downloading ${name}...`);
+          
+          const a = document.createElement('a');
+          a.href = src;
+          a.download = name;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
         });
       });
+
+      // Preview Buttons
+      document.querySelectorAll('.btn-preview').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const src = btn.dataset.src;
+          const name = btn.dataset.name;
+
+          if(!src) {
+            toast('Preview not available (demo item)');
+            return;
+          }
+
+          toast(`Opening ${name}...`);
+          window.open(src, '_blank');
+        });
+      });
+    }
+
+    // --- Filtering ---
+    function filterAssets() {
+      const query = search.value.toLowerCase();
+      const filtered = assets.filter(item => {
+        const matchesType = currentFilter === 'all' || item.type === currentFilter;
+        const matchesSearch = item.name.toLowerCase().includes(query);
+        return matchesType && matchesSearch;
+      });
+      render(filtered);
+    }
+
+    document.querySelectorAll('.filterLink').forEach(link => {
+      link.addEventListener('click', () => {
+        document.querySelectorAll('.filterLink').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+        currentFilter = link.dataset.filter;
+        filterAssets();
+      });
     });
-  </script>
-  <script src="assets/app-preferences.js" defer></script>
-  <script src="/project/assets/support-global.js" defer></script>
-  <div id="pagerSlot"></div>
-<script src="/project/assets/js/pager.js" defer></script>
+
+    search.addEventListener('input', filterAssets);
+
+    // --- Upload ---
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    
+    fileInput.addEventListener('change', () => {
+      const files = Array.from(fileInput.files);
+      if(files.length) {
+        toast(`Uploading ${files.length} file(s)...`);
+        
+        // Add uploaded files to list immediately
+        files.forEach(f => {
+          const url = URL.createObjectURL(f);
+          assets.unshift({
+            id: Date.now() + Math.random(),
+            name: f.name,
+            type: f.type.includes('image') ? 'image' : (f.name.endsWith('.glb') ? '3d' : 'doc'),
+            size: (f.size/1024/1024).toFixed(2) + ' MB',
+            date: 'Just now',
+            src: url, // Use local blob URL so preview/download works instantly
+            thumb: '🆕'
+          });
+        });
+
+        setTimeout(() => {
+          filterAssets(); // Re-render list
+          toast('Upload complete!');
+        }, 800);
+      }
+    });
+
+    // Init
+    render(assets);
+  });
+</script>
 </body>
 </html>
